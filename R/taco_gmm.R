@@ -21,6 +21,7 @@
 #'   \item{p}{The two-sided p-values derived from the z-scores.}
 #' }
 #'
+#' @importFrom stats pnorm
 #' @export
 taco_gmm <- function(betas, ses, ld_gene, ld_snp, Omega_gene, Omega_snp, Sigma) {
   G <- nrow(betas)

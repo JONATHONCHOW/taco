@@ -87,19 +87,17 @@ taco_ld <- function(
 
   # 1. Prepare GWAS Data
   # Map columns to internal standard names
-  col_select_g1 <- c(
+  gwas1_chr <- gwas1[, c(
     cols_gwas1$chr, cols_gwas1$pos38, cols_gwas1$eff, cols_gwas1$ref,
     cols_gwas1$beta, cols_gwas1$se, cols_gwas1$N
-  )
-  gwas1_chr <- gwas1[, ..col_select_g1]
+  ), with = FALSE]
   colnames(gwas1_chr) <- c("chr", "pos38", "eff", "ref", "beta", "se", "N")
   gwas1_chr <- stats::na.omit(gwas1_chr)
 
-  col_select_g2 <- c(
+  gwas2_chr <- gwas2[, c(
     cols_gwas2$chr, cols_gwas2$pos38, cols_gwas2$eff, cols_gwas2$ref,
     cols_gwas2$beta, cols_gwas2$se, cols_gwas2$N
-  )
-  gwas2_chr <- gwas2[, ..col_select_g2]
+  ), with = FALSE]
   colnames(gwas2_chr) <- c("chr", "pos38", "eff", "ref", "beta", "se", "N")
   gwas2_chr <- stats::na.omit(gwas2_chr)
 
@@ -108,18 +106,16 @@ taco_ld <- function(
   gwas2_chr_full <- gwas2_chr
 
   # 2. Prepare eQTL Weights Data
-  col_select_w1 <- c(
+  eqtl1_chr <- eqtl1[, c(
     cols_eqtl$chr, cols_eqtl$pos38, cols_eqtl$gene,
     cols_eqtl$weight, cols_eqtl$ref, cols_eqtl$eff
-  )
-  eqtl1_chr <- eqtl1[, ..col_select_w1]
+  ), with = FALSE]
   colnames(eqtl1_chr) <- c("chr", "pos38", "gene", "weight", "ref", "eff")
   
-  col_select_w2 <- c(
+  eqtl2_chr <- eqtl2[, c(
     cols_eqtl$chr, cols_eqtl$pos38, cols_eqtl$gene,
     cols_eqtl$weight, cols_eqtl$ref, cols_eqtl$eff
-  )
-  eqtl2_chr <- eqtl2[, ..col_select_w2]
+  ), with = FALSE]
   colnames(eqtl2_chr) <- c("chr", "pos38", "gene", "weight", "ref", "eff")
 
   # 3. Load Reference Data

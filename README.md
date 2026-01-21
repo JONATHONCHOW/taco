@@ -46,7 +46,7 @@ TACO employs a novel statistical model with several unique features:
     a closed-form solution, offering computational advantages.
 
 <figure>
-<img src="man/figures/fig_overview.pdf" style="width:95.0%" alt="Overview of TACO" />
+<img src="man/figures/fig_overview.png" style="width:95.0%" alt="Overview of TACO" />
 </figure>
 
 ## Installation
@@ -65,15 +65,19 @@ The tutorials for using taco and codes for reproducing the simulation
 and real data analysis results presented in our paper are available on
 the tutorial website.
 
+-   [Quick start for
+    TACO](https://jonathonchow.github.io/taco/articles/taco.html)
 -   [Simulation study under the null and alternative
-    hypothesis](LINK_TO_TUTORIAL)
+    hypothesis](https://jonathonchow.github.io/taco/articles/ana1_simu.html)
 -   [Application of TACO to the East Asian population with the BBJ
-    cohort](LINK_TO_TUTORIAL)
+    cohort](https://jonathonchow.github.io/taco/articles/ana2_bbj.html)
 -   [Application of TACO to KoGES for replication
-    study](LINK_TO_TUTORIAL)
+    study](https://jonathonchow.github.io/taco/articles/ana3_koges.html)
 -   [Application of TACO to improve cell-type-level TWASs in the East
-    Asian population](LINK_TO_TUTORIAL)
--   [Application of TACO to the African population](LINK_TO_TUTORIAL)
+    Asian
+    population](https://jonathonchow.github.io/taco/articles/ana4_celltype.html)
+-   [Application of TACO to the African
+    population](https://jonathonchow.github.io/taco/articles/ana5_afr.html)
 
 ## Reference
 

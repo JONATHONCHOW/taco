@@ -1,9 +1,10 @@
 Package: taco
 Title: Leveraging Trans-Ancestry Gene Co-Regulation for Transcriptome-Wide Association Studies
-Version: 1.0.0
-Authors@R: 
-    person("Rijiang", "Zhou", , "rzhouau@connect.ust.hk", role = c("aut", "cre"))
-    person("Mingxuan", "Cai", , "mingxcai@cityu.edu.hk", role = c("aut", "cre"))
+Version: 1.1.0
+Authors@R: c(
+    person("Rijiang", "Zhou", email = "rzhouau@connect.ust.hk", role = c("aut", "ctb", "cre")),
+    person("Mingxuan", "Cai", email = "mingxcai@cityu.edu.hk", role = c("aut", "ctb"))
+  )
 Description: TACO (Transcriptome-wide Analysis leveraging CO-regulation across Populations) is a statistical framework for multi-ancestry Transcriptome-Wide Association Studies (TWASs). It integrates summary-level data from multiple populations to improve statistical power, particularly for under-represented ancestries, while robustly accounting for polygenic pleiotropy. TACO leverages cross-population gene co-regulation patterns and supports tissue- and cell-type specific analysis.
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -18,3 +19,5 @@ Suggests:
     knitr,
     rmarkdown
 VignetteBuilder: knitr
+URL: https://github.com/JONATHONCHOW/taco, https://jonathonchow.github.io/taco/
+BugReports: https://github.com/JONATHONCHOW/taco/issues
