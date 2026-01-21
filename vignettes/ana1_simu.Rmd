@@ -1,0 +1,19 @@
+---
+title: "ana1_simu"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ana1_simu}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(taco)
+```
