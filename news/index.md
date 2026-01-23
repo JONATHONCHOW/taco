@@ -7,4 +7,19 @@
 
 ## taco 1.1.0
 
-- Deploy website and fix the issue of README images not displaying.
+- Deployed website and fixed the issue of README images not displaying.
+
+## taco 1.2.0
+
+- Added plotting functions, as well as a complete Quick Start guide.
+
+## taco 1.3.0
+
+- Added CLI software and updated the CLI version in the Quick Start
+  guide.
+
+## taco 1.4.0
+
+- Added vignettes with simulation and real data, mainly including
+  plotting and experimental analysis; the original R scripts will be
+  added later to the `analysis` file.

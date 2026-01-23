@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">taco</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,11 +36,11 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/ana1_simu.html">ana1_simu</a></li>
-    <li><a class="dropdown-item" href="articles/ana2_bbj.html">ana2_bbj</a></li>
-    <li><a class="dropdown-item" href="articles/ana3_koges.html">ana3_koges</a></li>
-    <li><a class="dropdown-item" href="articles/ana4_celltype.html">ana4_celltype</a></li>
-    <li><a class="dropdown-item" href="articles/ana5_afr.html">ana5_afr</a></li>
+<li><a class="dropdown-item" href="articles/ana1_simu.html">Simulation study under the null and alternative hypothesis</a></li>
+    <li><a class="dropdown-item" href="articles/ana2_bbj.html">Application of TACO to the East Asian population with the BBJ cohort</a></li>
+    <li><a class="dropdown-item" href="articles/ana3_koges.html">Application of TACO to KoGES for replication study</a></li>
+    <li><a class="dropdown-item" href="articles/ana4_celltype.html">Application of TACO to improve cell-type-level TWASs in the East Asian population</a></li>
+    <li><a class="dropdown-item" href="articles/ana5_afr.html">Application of TACO to the African population</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -65,7 +65,7 @@
 <div class="section level2">
 <h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>TACO (<strong>T</strong>ranscriptome-wide <strong>A</strong>nalysis leveraging <strong>CO</strong>-regulation across Populations) is a statistical framework tailored for multi-ancestry Transcriptome-Wide Association Studies (TWAS). It is designed to integrate summary-level data from multiple populations to effectively boost statistical power for under-represented populations while robustly controlling for false positives arising from polygenic pleiotropy.</p>
+<p>TACO (<strong>T</strong>ranscriptome-wide <strong>A</strong>nalysis leveraging <strong>CO</strong>-regulation across Populations) is a statistical framework for multi-population transcriptome-wide association studies (TWASs). It integrates GWAS summary statistics and eQTL weights from multiple populations to boost statistical power for under-represented populations while controlling for false positives arising from polygenic pleiotropy. This vignette provides a quick start guide for running TACO.</p>
 <p>TACO employs a novel statistical model with several unique features:</p>
 <ul>
 <li>TACO jointly models transcriptome-wide regulatory effects, allowing it to borrow gene co-regulation information across populations to boost statistical power for under-represented populations.</li>
@@ -99,7 +99,12 @@
 <div class="section level2">
 <h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>
 </h2>
-<p>If you find <code>TACO</code> or any of the source code in this repository useful for your work, please cite: &gt; TACO: Leveraging Trans-Ancestry Gene Co-Regulation for Transcriptome-Wide Association Studies. &gt; Rijiang Zhou, Jiashun Xiao, Xianghong Hu, Mingxuan Cai. &gt; Submitted, 2025.</p>
+<p>If you find <code>TACO</code> or any of the source code in this repository useful for your work, please cite:</p>
+<blockquote>
+<p>TACO: Leveraging Trans-Ancestry Gene Co-Regulation for Transcriptome-Wide Association Studies.<br>
+Rijiang Zhou, Jiashun Xiao, Xianghong Hu, Mingxuan Cai.<br>
+Submitted, 2025.</p>
+</blockquote>
 </div>
 <div class="section level2">
 <h2 id="development">Development<a class="anchor" aria-label="anchor" href="#development"></a>
