@@ -1,8 +1,8 @@
 ---
-title: "ana3_koges"
+title: "Application of TACO to KoGES for replication study"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{ana3_koges}
+  %\VignetteIndexEntry{Application of TACO to KoGES for replication study}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

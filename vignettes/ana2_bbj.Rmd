@@ -1,8 +1,8 @@
 ---
-title: "ana2_bbj"
+title: "Application of TACO to the East Asian population with the BBJ cohort"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{ana2_bbj}
+  %\VignetteIndexEntry{Application of TACO to the East Asian population with the BBJ cohort}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

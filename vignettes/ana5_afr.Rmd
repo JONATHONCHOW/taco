@@ -1,8 +1,8 @@
 ---
-title: "ana5_afr"
+title: "Application of TACO to the African population"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{ana5_afr}
+  %\VignetteIndexEntry{Application of TACO to the African population}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

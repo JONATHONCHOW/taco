@@ -19,12 +19,12 @@ forks](https://img.shields.io/github/forks/JONATHONCHOW/taco)
 ## Introduction
 
 TACO (**T**ranscriptome-wide **A**nalysis leveraging **CO**-regulation
-across Populations) is a statistical framework tailored for
-multi-ancestry Transcriptome-Wide Association Studies (TWAS). It is
-designed to integrate summary-level data from multiple populations to
-effectively boost statistical power for under-represented populations
-while robustly controlling for false positives arising from polygenic
-pleiotropy.
+across Populations) is a statistical framework for multi-population
+transcriptome-wide association studies (TWASs). It integrates GWAS
+summary statistics and eQTL weights from multiple populations to boost
+statistical power for under-represented populations while controlling
+for false positives arising from polygenic pleiotropy. This vignette
+provides a quick start guide for running TACO.
 
 TACO employs a novel statistical model with several unique features:
 
@@ -82,9 +82,12 @@ the tutorial website.
 ## Reference
 
 If you find `TACO` or any of the source code in this repository useful
-for your work, please cite: &gt; TACO: Leveraging Trans-Ancestry Gene
-Co-Regulation for Transcriptome-Wide Association Studies. &gt; Rijiang
-Zhou, Jiashun Xiao, Xianghong Hu, Mingxuan Cai. &gt; Submitted, 2025.
+for your work, please cite:
+
+> TACO: Leveraging Trans-Ancestry Gene Co-Regulation for
+> Transcriptome-Wide Association Studies.  
+> Rijiang Zhou, Jiashun Xiao, Xianghong Hu, Mingxuan Cai.  
+> Submitted, 2025.
 
 ## Development
 

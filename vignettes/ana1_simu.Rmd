@@ -1,8 +1,8 @@
 ---
-title: "ana1_simu"
+title: "Simulation study under the null and alternative hypothesis"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{ana1_simu}
+  %\VignetteIndexEntry{Simulation study under the null and alternative hypothesis}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

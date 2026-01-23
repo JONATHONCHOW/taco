@@ -63,10 +63,10 @@ taco_ld <- function(
   }
 
   # Load GWAS and eQTL data
-  gwas1 <- data.table::fread(gwas1_file)
-  gwas2 <- data.table::fread(gwas2_file)
-  eqtl1 <- data.table::fread(eqtl1_file)
-  eqtl2 <- data.table::fread(eqtl2_file)
+  gwas1 <- fread(gwas1_file)
+  gwas2 <- fread(gwas2_file)
+  eqtl1 <- fread(eqtl1_file)
+  eqtl2 <- fread(eqtl2_file)
 
   # Filter data by chromosome if specified
   if (!is.null(chr_i)) {
@@ -92,14 +92,14 @@ taco_ld <- function(
     cols_gwas1$beta, cols_gwas1$se, cols_gwas1$N
   ), with = FALSE]
   colnames(gwas1_chr) <- c("chr", "pos38", "eff", "ref", "beta", "se", "N")
-  gwas1_chr <- stats::na.omit(gwas1_chr)
+  gwas1_chr <- na.omit(gwas1_chr)
 
   gwas2_chr <- gwas2[, c(
     cols_gwas2$chr, cols_gwas2$pos38, cols_gwas2$eff, cols_gwas2$ref,
     cols_gwas2$beta, cols_gwas2$se, cols_gwas2$N
   ), with = FALSE]
   colnames(gwas2_chr) <- c("chr", "pos38", "eff", "ref", "beta", "se", "N")
-  gwas2_chr <- stats::na.omit(gwas2_chr)
+  gwas2_chr <- na.omit(gwas2_chr)
 
   # Keep full chromosome summary stats for later SNP-level LD computation (match MESA_TGP_Height_AFR.R logic)
   gwas1_chr_full <- gwas1_chr
@@ -119,12 +119,12 @@ taco_ld <- function(
   colnames(eqtl2_chr) <- c("chr", "pos38", "gene", "weight", "ref", "eff")
 
   # 3. Load Reference Data
-  plink_obj <- genio::read_plink(plink_file)
-  bim <- genio::read_bim(paste0(plink_file, ".bim"))
+  plink_obj <- read_plink(plink_file)
+  bim <- read_bim(paste0(plink_file, ".bim"))
   colnames(bim) <- c("chr", "id", "posg", "pos38", "eff", "ref")
-  fam <- genio::read_fam(paste0(plink_file, ".fam"))
+  fam <- read_fam(paste0(plink_file, ".fam"))
   colnames(fam) <- c("fam", "id", "pat", "mat", "sex", "pheno")
-  map <- utils::read.table(map_file)
+  map <- read.table(map_file, header = TRUE)
 
   # 4. Filter and Intersect SNPs
   snp_chr <- union(unique(eqtl1_chr$pos38), unique(eqtl2_chr$pos38))
@@ -196,7 +196,7 @@ taco_ld <- function(
     pos1 <- eqtl1_chr$pos38[index1]
     X1 <- as.matrix(X1_chr[, match(pos1, snp_use)])
     
-    idx_0af <- apply(X1, 2, stats::sd) == 0
+    idx_0af <- apply(X1, 2, sd) == 0
     index1 <- index1[!idx_0af]
     eqtl1_cur <- eqtl1_cur[!idx_0af]
     eqtl1_ref <- eqtl1_ref[!idx_0af]
@@ -213,9 +213,9 @@ taco_ld <- function(
       yhat1[, which(gene_chr == g)] <- X1 %*% eqtl1_cur
 
       gwas1_temp <- gwas1_chr$zscore[match(pos1, gwas1_chr$pos38)]
-      cov_X1 <- stats::cov(X1)
+      cov_X1 <- cov(X1)
       ztwas1[which(gene_chr == g)] <- sum(eqtl1_cur * gwas1_temp * sqrt(diag(cov_X1))) / sqrt(t(eqtl1_cur %*% cov_X1 %*% eqtl1_cur))
-      n_gwas1[which(gene_chr == g)] <- stats::median(gwas1_chr$N[match(pos1, gwas1_chr$pos38)])
+      n_gwas1[which(gene_chr == g)] <- median(gwas1_chr$N[match(pos1, gwas1_chr$pos38)])
     } else {
       outg <- c(outg, which(gene_chr == g))
     }
@@ -229,7 +229,7 @@ taco_ld <- function(
     pos2 <- eqtl2_chr$pos38[index2]
     X2 <- as.matrix(X2_chr[, match(pos2, snp_use)])
     
-    idx_0af <- apply(X2, 2, stats::sd) == 0
+    idx_0af <- apply(X2, 2, sd) == 0
     index2 <- index2[!idx_0af]
     eqtl2_cur <- eqtl2_cur[!idx_0af]
     eqtl2_ref <- eqtl2_ref[!idx_0af]
@@ -245,16 +245,16 @@ taco_ld <- function(
       yhat2[, which(gene_chr == g)] <- X2 %*% eqtl2_cur
 
       gwas2_temp <- gwas2_chr$zscore[match(pos2, gwas2_chr$pos38)]
-      cov_X2 <- stats::cov(X2)
+      cov_X2 <- cov(X2)
       ztwas2[which(gene_chr == g)] <- sum(eqtl2_cur * gwas2_temp * sqrt(diag(cov_X2))) / sqrt(t(eqtl2_cur %*% cov_X2 %*% eqtl2_cur))
-      n_gwas2[which(gene_chr == g)] <- stats::median(gwas2_chr$N[match(pos2, gwas2_chr$pos38)])
+      n_gwas2[which(gene_chr == g)] <- median(gwas2_chr$N[match(pos2, gwas2_chr$pos38)])
     } else {
       outg <- c(outg, which(gene_chr == g))
     }
   }
 
-  flag1 <- apply(yhat1, 2, stats::sd) == 0
-  flag2 <- apply(yhat2, 2, stats::sd) == 0
+  flag1 <- apply(yhat1, 2, sd) == 0
+  flag2 <- apply(yhat2, 2, sd) == 0
   outg <- Reduce(union, list(outg, which(flag1 == TRUE), which(flag2 == TRUE)))
 
   if (length(outg) != 0) {
@@ -267,8 +267,8 @@ taco_ld <- function(
   }
 
   # 7. Compute LD Matrices
-  cor1_gene <- stats::cor(yhat1, yhat1)
-  cor2_gene <- stats::cor(yhat2, yhat2)
+  cor1_gene <- cor(yhat1, yhat1)
+  cor2_gene <- cor(yhat2, yhat2)
   ld1_gene <- rowSums(cor1_gene^2)
   ld2_gene <- rowSums(cor2_gene^2)
   ld12_gene <- rowSums(cor1_gene * cor2_gene)
@@ -280,12 +280,12 @@ taco_ld <- function(
   X1_ref <- as.matrix(t(plink_obj$X[match(snp_ref, bim$pos38), match(inds1, fam$id)]))
   X2_ref <- as.matrix(t(plink_obj$X[match(snp_ref, bim$pos38), match(inds2, fam$id)]))
 
-  idx_0af_ref <- apply(X1_ref, 2, stats::sd) == 0 | apply(X2_ref, 2, stats::sd) == 0
+  idx_0af_ref <- apply(X1_ref, 2, sd) == 0 | apply(X2_ref, 2, sd) == 0
   X1_ref <- as.matrix(X1_ref[, !idx_0af_ref])
   X2_ref <- as.matrix(X2_ref[, !idx_0af_ref])
 
-  cor1_snp <- stats::cor(yhat1, X1_ref)
-  cor2_snp <- stats::cor(yhat2, X2_ref)
+  cor1_snp <- cor(yhat1, X1_ref)
+  cor2_snp <- cor(yhat2, X2_ref)
   ld1_snp <- rowSums(cor1_snp^2)
   ld2_snp <- rowSums(cor2_snp^2)
   ld12_snp <- rowSums(cor1_snp * cor2_snp)

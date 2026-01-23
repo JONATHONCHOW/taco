@@ -1,8 +1,8 @@
 ---
-title: "ana4_celltype"
+title: "Application of TACO to improve cell-type-level TWASs in the East Asian population"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{ana4_celltype}
+  %\VignetteIndexEntry{Application of TACO to improve cell-type-level TWASs in the East Asian population}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
