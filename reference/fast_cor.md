@@ -53,7 +53,7 @@ max(abs(Cx1 - Cx2))
 # timing (small benchmark; adjust sizes on your workstation)
 system.time(stats::cor(X))
 #>    user  system elapsed 
-#>   0.002   0.000   0.002 
+#>   0.003   0.000   0.002 
 system.time(fast_cor(X))
 #>    user  system elapsed 
 #>   0.002   0.000   0.002 
