@@ -50,6 +50,25 @@ You can install the development version of taco from
 devtools::install_github("JONATHONCHOW/taco")
 ```
 
+## Command line interface (CLI)
+
+After installing the package, an executable called `taco` is installed.
+
+It implements the same three steps as the vignette:
+
+1.  compute per-chromosome LD / TWAS inputs,
+2.  estimate covariance components (marginal or joint; with jackknife
+    SE),
+3.  run TACO GMM and output p-values.
+
+For usage:
+
+``` bash
+taco --help
+```
+
+See `vignettes/taco.Rmd` (“CLI” section) for a full example.
+
 ## Tutorials and reproducibility
 
 The tutorials for using taco and codes for reproducing the simulation
@@ -95,6 +114,8 @@ Cai](mailto:mingxcai@cityu.edu.hk) if any inquiries.
 
 ## All functions
 
+- [`fast_cor()`](https://jonathonchow.github.io/taco/reference/fast_cor.md)
+  : Fast Pearson correlation (Rcpp)
 - [`genemap`](https://jonathonchow.github.io/taco/reference/genemap.md)
   : Gene mapping information
 - [`plot_mh()`](https://jonathonchow.github.io/taco/reference/plot_mh.md)

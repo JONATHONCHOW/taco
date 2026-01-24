@@ -31,7 +31,12 @@ visualization.
 
 `taco` also provides a Command Line Interface (CLI).
 
-(Temporarily omitted)
+After you install `taco`, an executable named `taco` should be available
+in your `PATH`. You can verify the CLI installation by running:
+
+``` bash
+taco --help
+```
 
 In the following sections, we demonstrate TACO analysis using R
 functions and CLI, respectively.
@@ -290,10 +295,10 @@ insufficient power, which is common in under-represented populations.
 Therefore, we use Marginal Estimation, which runs separate regressions
 for Gene and SNP components:
 
-$$\begin{aligned}
-{{\mathbb{E}}\left( {\widehat{\alpha}}_{g}^{2} \right)} & {\sim \omega_{\alpha}^{\text{marg}}l_{G,g} + c_{1}} \\
-{{\mathbb{E}}\left( {\widehat{\alpha}}_{g}^{2} \right)} & {\sim \omega_{\gamma}^{\text{marg}}l_{S,g} + c_{2}}
-\end{aligned}$$
+$$\begin{array}{r}
+{y = \omega_{\alpha}^{\text{marg}}l_{G} + \epsilon_{G}} \\
+{y = \omega_{\gamma}^{\text{marg}}l_{S} + \epsilon_{S}}
+\end{array}$$
 
 When Gene and SNP components are independent (i.e.,
 $\text{Cov}\left( l_{G},l_{S} \right) = 0$), the joint and marginal
@@ -476,7 +481,95 @@ ptwas2 <- 2 * pnorm(abs(ztwas2), lower.tail = F)
 
 ## Running TACO via CLI
 
-(Temporarily omitted)
+This section mirrors the three-step workflow above, but runs end-to-end.
+
+### Quick example
+
+``` bash
+taco \
+  --gwas1 afr_height_gwas.txt.gz \
+  --gwas2 eur_height_gwas.txt.gz \
+  --eqtl1 afr_eqtl.txt.gz \
+  --eqtl2 eur_eqtl.txt.gz \
+  --plink-prefix /path/to/tgp_chr{CHR} \
+  --map popmap.txt \
+  --pop1 AFR --pop2 EUR \
+  --chr 1-22 \
+  --method marginal \
+  --parallel-chr TRUE --ncores 8 \
+  --out taco_out --prefix height
+```
+
+### Input files
+
+The CLI expects the same inputs as
+[`taco_ld()`](https://jonathonchow.github.io/taco/reference/taco_ld.md)
+(GWAS + eQTL + PLINK reference + population map). Column names can be
+customized with `--cols-gwas1`, `--cols-gwas2`, `--cols-eqtl`,
+`--cols-map`.
+
+#### GWAS summary statistics (two populations)
+
+Required columns (default names in parentheses):
+
+- Chromosome (`chr`)
+- Position (`pos38`)
+- Effect allele (`eff`)
+- Reference allele (`ref`)
+- Effect size (`beta`)
+- Standard error (`se`)
+- Sample size (`N`)
+
+Example override:
+
+``` bash
+--cols-gwas1 chr=CHR,pos38=BP,eff=A1,ref=A2,beta=BETA,se=SE,N=N
+```
+
+#### eQTL weights (two populations)
+
+Required columns (default names in parentheses):
+
+- Gene ID (`gene`)
+- Weight (`weight`)
+- Effect allele (`eff`)
+- Reference allele (`ref`)
+- Position (`pos38`)
+- Chromosome (`chr`)
+
+#### LD reference (PLINK)
+
+Provide `--plink-prefix`:
+
+- If you pass a template containing `{CHR}`, the CLI will substitute it
+  for each chromosome. Example: `/path/to/tgp_chr{CHR}`.
+- If you pass a single prefix without `{CHR}`, it will be used for all
+  chromosomes.
+
+#### Population map
+
+Tab-delimited file with at least:
+
+- Sample ID (`id`)
+- Population label (`pop`)
+
+The package ships an example at `inst/extdata/popmap.txt`.
+
+### Output files
+
+The CLI creates an output directory `--out` containing:
+
+- `<prefix>.log`: run log (start/end time + per-chr progress + parameter
+  estimates).
+- `<prefix>_results.rds`: a single RDS containing inputs + results.
+- `<prefix>_pvalues.tsv`: tab-separated p-value table.
+- `per_chr/`: per-chromosome intermediate RDS output (optional).
+
+### Show all options
+
+``` bash
+taco --help
+```
 
 ## Results
 
@@ -607,21 +700,23 @@ and TACO ($\rho_{\alpha}$ = 0) using `plot_mh`.
 
 ``` r
 idx <- match(data$gene_use, genemap$gene_id)
-gene_list <- data.frame(
+genelist <- data.frame(
   chr = genemap$chr[idx],
   pos38 = genemap$start[idx],
   gene = genemap$gene_name[idx]
 )
-keep <- complete.cases(gene_list)
-gene_list <- gene_list[keep, ]
+keep <- complete.cases(genelist)
+genelist <- genelist[keep, ]
 ps1 <- data$taco[keep]
 ps2 <- data$grex0[keep]
 
 fig <- plot_mh(
   ps1 = ps1,
   ps2 = ps2,
-  gene_list = gene_list,
+  gene_list = genelist,
   methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"))
 )
 print(fig)
 ```
+
+![](taco_files/figure-html/manhattan-1.png)

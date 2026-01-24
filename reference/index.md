@@ -2,6 +2,8 @@
 
 ## All functions
 
+- [`fast_cor()`](https://jonathonchow.github.io/taco/reference/fast_cor.md)
+  : Fast Pearson correlation (Rcpp)
 - [`genemap`](https://jonathonchow.github.io/taco/reference/genemap.md)
   : Gene mapping information
 - [`plot_mh()`](https://jonathonchow.github.io/taco/reference/plot_mh.md)

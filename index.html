@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">taco</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,6 +82,20 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("devtools")</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"JONATHONCHOW/taco"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="command-line-interface-cli">Command line interface (CLI)<a class="anchor" aria-label="anchor" href="#command-line-interface-cli"></a>
+</h2>
+<p>After installing the package, an executable called <code>taco</code> is installed.</p>
+<p>It implements the same three steps as the vignette:</p>
+<ol style="list-style-type: decimal">
+<li>compute per-chromosome LD / TWAS inputs,</li>
+<li>estimate covariance components (marginal or joint; with jackknife SE),</li>
+<li>run TACO GMM and output p-values.</li>
+</ol>
+<p>For usage:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="ex">taco</span> <span class="at">--help</span></span></code></pre></div>
+<p>See <code>vignettes/taco.Rmd</code> (“CLI” section) for a full example.</p>
 </div>
 <div class="section level2">
 <h2 id="tutorials-and-reproducibility">Tutorials and reproducibility<a class="anchor" aria-label="anchor" href="#tutorials-and-reproducibility"></a>

@@ -13,12 +13,12 @@ Source:
 
 Zhou R, Cai M (2026). *taco: Leveraging Trans-Ancestry Gene
 Co-Regulation for Transcriptome-Wide Association Studies*. R package
-version 1.2.0, <https://github.com/JONATHONCHOW/taco>.
+version 1.3.0, <https://github.com/JONATHONCHOW/taco>.
 
     @Manual{,
       title = {taco: Leveraging Trans-Ancestry Gene Co-Regulation for Transcriptome-Wide Association Studies},
       author = {Rijiang Zhou and Mingxuan Cai},
       year = {2026},
-      note = {R package version 1.2.0},
+      note = {R package version 1.3.0},
       url = {https://github.com/JONATHONCHOW/taco},
     }
