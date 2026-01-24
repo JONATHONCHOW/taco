@@ -26,7 +26,7 @@
     
     <a class="navbar-brand me-2" href="../index.html">taco</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
     
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,7 +106,8 @@
 <h3 id="cli">CLI<a class="anchor" aria-label="anchor" href="#cli"></a>
 </h3>
 <p><code>taco</code> also provides a Command Line Interface (CLI).</p>
-<p>(Temporarily omitted)</p>
+<p>After you install <code>taco</code>, an executable named <code>taco</code> should be available in your <code>PATH</code>. You can verify the CLI installation by running:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">taco</span> <span class="at">--help</span></span></code></pre></div>
 <p>In the following sections, we demonstrate TACO analysis using R functions and CLI, respectively.</p>
 </div>
 </div>
@@ -224,7 +225,7 @@
 </ul>
 <p>Our package provides the ancestry mapping file (id and pop) <code>inst/extdata/popmap.txt</code> and gene mapping data <code>data/genemap.rda</code>.</p>
 <p><strong>Note on Coordinates</strong>: Ensure all genomic coordinates align to the same build (e.g., hg38). For example, TGP and MESA might be on hg38, while UKBB and some GWAS Catalog entries are on hg37. You can use <code>liftOver</code> to convert coordinates (please replace the path with your actual file path):</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Example using bigsnp to lift over coordinates</span></span>
 <span><span class="va">pos38</span> <span class="op">&lt;-</span> <span class="fu">bigsnp</span><span class="fu">::</span><span class="fu">snp_modifyBuild</span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>chr <span class="op">=</span> <span class="va">file</span><span class="op">$</span><span class="va">chr</span>, pos <span class="op">=</span> <span class="va">file</span><span class="op">$</span><span class="va">pos19</span><span class="op">)</span>,</span>
@@ -241,23 +242,23 @@
 <h3 id="step-1-calculate-ld-and-prepare-data">Step 1: Calculate LD and Prepare Data<a class="anchor" aria-label="anchor" href="#step-1-calculate-ld-and-prepare-data"></a>
 </h3>
 <p>The function <code>taco_ld</code> is used to process LD and summary statistics. Using the datasets mentioned above, the following code demonstrates processing for chromosome 1 (please replace the paths with your actual file paths).</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>taco_ld <span class="ot">&lt;-</span> <span class="cf">function</span>(</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">gwas1_file =</span> <span class="st">"path/to/afr_height_gwas.txt.gz"</span>,</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">gwas2_file =</span> <span class="st">"path/to/eur_height_gwas.txt.gz"</span>,</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">eqtl1_file =</span> <span class="st">"path/to/afr_eqtl.txt.gz"</span>,</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">eqtl2_file =</span> <span class="st">"path/to/eur_eqtl.txt.gz"</span>,</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">plink_file =</span> <span class="st">"path/to/tgp_chr1"</span>,</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">map_file =</span> <span class="st">"path/to/popmap.txt"</span>,</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop1 =</span> <span class="st">"AFR"</span>,</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop2 =</span> <span class="st">"EUR"</span>,</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">chr_i =</span> <span class="dv">1</span>,</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">minsnp =</span> <span class="dv">2</span>,</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols_gwas1 =</span> <span class="fu">list</span>(<span class="at">chr =</span> <span class="st">"chr"</span>, <span class="at">pos38 =</span> <span class="st">"pos38"</span>, <span class="at">eff =</span> <span class="st">"eff"</span>, <span class="at">ref =</span> <span class="st">"ref"</span>, <span class="at">beta =</span> <span class="st">"beta"</span>, <span class="at">se =</span> <span class="st">"se"</span>, <span class="at">N =</span> <span class="st">"N"</span>),</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols_gwas2 =</span> <span class="fu">list</span>(<span class="at">chr =</span> <span class="st">"chr"</span>, <span class="at">pos38 =</span> <span class="st">"pos38"</span>, <span class="at">eff =</span> <span class="st">"eff"</span>, <span class="at">ref =</span> <span class="st">"ref"</span>, <span class="at">beta =</span> <span class="st">"beta"</span>, <span class="at">se =</span> <span class="st">"se"</span>, <span class="at">N =</span> <span class="st">"N"</span>),</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols_eqtl =</span> <span class="fu">list</span>(<span class="at">gene =</span> <span class="st">"gene"</span>, <span class="at">weight =</span> <span class="st">"weight"</span>, <span class="at">eff =</span> <span class="st">"eff"</span>, <span class="at">ref =</span> <span class="st">"ref"</span>, <span class="at">pos38 =</span> <span class="st">"pos38"</span>, <span class="at">chr =</span> <span class="st">"chr"</span>),</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols_map =</span> <span class="fu">list</span>(<span class="at">id =</span> <span class="st">"id"</span>, <span class="at">pop =</span> <span class="st">"pop"</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>taco_ld <span class="ot">&lt;-</span> <span class="cf">function</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">gwas1_file =</span> <span class="st">"path/to/afr_height_gwas.txt.gz"</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">gwas2_file =</span> <span class="st">"path/to/eur_height_gwas.txt.gz"</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">eqtl1_file =</span> <span class="st">"path/to/afr_eqtl.txt.gz"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">eqtl2_file =</span> <span class="st">"path/to/eur_eqtl.txt.gz"</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">plink_file =</span> <span class="st">"path/to/tgp_chr1"</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">map_file =</span> <span class="st">"path/to/popmap.txt"</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop1 =</span> <span class="st">"AFR"</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop2 =</span> <span class="st">"EUR"</span>,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">chr_i =</span> <span class="dv">1</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">minsnp =</span> <span class="dv">2</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols_gwas1 =</span> <span class="fu">list</span>(<span class="at">chr =</span> <span class="st">"chr"</span>, <span class="at">pos38 =</span> <span class="st">"pos38"</span>, <span class="at">eff =</span> <span class="st">"eff"</span>, <span class="at">ref =</span> <span class="st">"ref"</span>, <span class="at">beta =</span> <span class="st">"beta"</span>, <span class="at">se =</span> <span class="st">"se"</span>, <span class="at">N =</span> <span class="st">"N"</span>),</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols_gwas2 =</span> <span class="fu">list</span>(<span class="at">chr =</span> <span class="st">"chr"</span>, <span class="at">pos38 =</span> <span class="st">"pos38"</span>, <span class="at">eff =</span> <span class="st">"eff"</span>, <span class="at">ref =</span> <span class="st">"ref"</span>, <span class="at">beta =</span> <span class="st">"beta"</span>, <span class="at">se =</span> <span class="st">"se"</span>, <span class="at">N =</span> <span class="st">"N"</span>),</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols_eqtl =</span> <span class="fu">list</span>(<span class="at">gene =</span> <span class="st">"gene"</span>, <span class="at">weight =</span> <span class="st">"weight"</span>, <span class="at">eff =</span> <span class="st">"eff"</span>, <span class="at">ref =</span> <span class="st">"ref"</span>, <span class="at">pos38 =</span> <span class="st">"pos38"</span>, <span class="at">chr =</span> <span class="st">"chr"</span>),</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols_map =</span> <span class="fu">list</span>(<span class="at">id =</span> <span class="st">"id"</span>, <span class="at">pop =</span> <span class="st">"pop"</span>))</span></code></pre></div>
 <p>Repeat this function for chromosomes 1-22 and save the output as <code>.RDS</code> files for subsequent analysis. In this example, we assume the data has been processed and we load the pre-calculated data files for chromosomes 1-22.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Set path to example data</span></span>
 <span><span class="va">out_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"afr"</span>, package <span class="op">=</span> <span class="st">"taco"</span><span class="op">)</span></span>
 <span></span>
@@ -337,7 +338,7 @@
 &amp;\propto \frac{1}{1 - r^2_{l_G, l_S}}
 \end{aligned}
 \]</span> We use <code>taco_esti</code> for estimation:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Create null model matrix for later use</span></span>
 <span><span class="va">Omega0_alt</span> <span class="op">&lt;-</span> <span class="va">Omega0_grex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e-12</span>, <span class="fl">1e-20</span>, <span class="fl">1e-20</span>, <span class="fl">1e-12</span><span class="op">)</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span></span>
@@ -396,8 +397,8 @@
 <p>Therefore, we use Marginal Estimation, which runs separate regressions for Gene and SNP components:</p>
 <p><span class="math display">\[\begin{equation}
 \begin{aligned}
-\mathbb{E}(\hat{\alpha}_{g}^2) &amp;\sim \omega_{\alpha}^{\text{marg}} l_{G,g} + c_1 \\
-\mathbb{E}(\hat{\alpha}_{g}^2) &amp;\sim \omega_{\gamma}^{\text{marg}} l_{S,g} + c_2
+y = \omega_{\alpha}^{\text{marg}} l_{G} + \epsilon_{G} \\
+y = \omega_{\gamma}^{\text{marg}} l_{S} + \epsilon_{S}
 \end{aligned}
 \end{equation}\]</span></p>
 <p>When Gene and SNP components are independent (i.e., <span class="math inline">\(\text{Cov}(l_G, l_S) = 0\)</span>), the joint and marginal estimates are equivalent:</p>
@@ -422,14 +423,14 @@
 \end{aligned}
 \]</span></p>
 <p>Thus, the bias is proportional to the covariance between Gene and SNP LD scores scaled by the variance of the Gene LD score.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check correlation between Gene LD and SNP LD</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">ld_gene</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">ld_snp</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="co"># AFR</span></span>
 <span><span class="co">#&gt; [1] 0.2160609</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">ld_gene</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, <span class="va">ld_snp</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="co"># EUR</span></span>
 <span><span class="co">#&gt; [1] 0.2027656</span></span></code></pre></div>
 <p>The correlation is typically moderate (e.g., ~0.2), so the bias is usually not severe. To ensure stability, we use Marginal Estimation as the default method.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Step 1: Estimate Gene parameters (Marginal) on null data for intercepts</span></span>
 <span><span class="va">para_est_freeint1_gene</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/taco_esti.html">taco_esti</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Z <span class="op">=</span> <span class="va">ztwas1</span>, N <span class="op">=</span> <span class="va">n_gwas1</span><span class="op">)</span><span class="op">[</span><span class="va">idx_null</span>, <span class="op">]</span>,</span>
@@ -492,7 +493,7 @@
 <h4 id="construct-covariance-matrices">Construct Covariance Matrices<a class="anchor" aria-label="anchor" href="#construct-covariance-matrices"></a>
 </h4>
 <p>We construct the final covariance matrices and ensure they satisfy biological constraints (e.g., non-negative variances, and reasonable off-diagonal elements).</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Constraint 1: Residual variance &gt;= 1</span></span>
 <span><span class="va">Sigmahat</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">Sigmahat</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">1</span>, <span class="fl">1</span>, <span class="va">Sigmahat</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">Sigmahat</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">Sigmahat</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">1</span>, <span class="fl">1</span>, <span class="va">Sigmahat</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
@@ -535,7 +536,7 @@
   \label{taco_estimate}
 \end{equation}\]</span></p>
 <p>We calculate statistics for TACO, TACO (<span class="math inline">\(\rho_{\alpha}\)</span> = 0), TACO (<span class="math inline">\(\boldsymbol{\Omega}_\gamma\)</span> = 0), TWAS.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># TACO</span></span>
 <span><span class="va">out_gmm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/taco_gmm.html">taco_gmm</a></span><span class="op">(</span><span class="va">betas_twas</span>, <span class="va">ses_twas</span>, <span class="va">ld_gene</span>, <span class="va">ld_snp</span>, <span class="va">Omegahat_grex</span> <span class="op">/</span> <span class="va">G</span>, <span class="va">Omegahat_alt</span> <span class="op">/</span> <span class="va">p</span>, <span class="va">Sigmahat</span><span class="op">)</span></span>
 <span><span class="co"># TACO (rho_alpha = 0)</span></span>
@@ -550,7 +551,96 @@
 <div class="section level2">
 <h2 id="running-taco-via-cli">Running TACO via CLI<a class="anchor" aria-label="anchor" href="#running-taco-via-cli"></a>
 </h2>
-<p>(Temporarily omitted)</p>
+<p>This section mirrors the three-step workflow above, but runs end-to-end.</p>
+<div class="section level3">
+<h3 id="quick-example">Quick example<a class="anchor" aria-label="anchor" href="#quick-example"></a>
+</h3>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">taco</span> <span class="dt">\</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--gwas1</span> afr_height_gwas.txt.gz <span class="dt">\</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--gwas2</span> eur_height_gwas.txt.gz <span class="dt">\</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--eqtl1</span> afr_eqtl.txt.gz <span class="dt">\</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--eqtl2</span> eur_eqtl.txt.gz <span class="dt">\</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--plink-prefix</span> /path/to/tgp_chr{CHR} <span class="dt">\</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--map</span> popmap.txt <span class="dt">\</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">--pop1</span> AFR <span class="at">--pop2</span> EUR <span class="dt">\</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--chr</span> 1-22 <span class="dt">\</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">--method</span> marginal <span class="dt">\</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">--parallel-chr</span> TRUE <span class="at">--ncores</span> 8 <span class="dt">\</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">--out</span> taco_out <span class="at">--prefix</span> height</span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="input-files">Input files<a class="anchor" aria-label="anchor" href="#input-files"></a>
+</h3>
+<p>The CLI expects the same inputs as <code><a href="../reference/taco_ld.html">taco_ld()</a></code> (GWAS + eQTL + PLINK reference + population map). Column names can be customized with <code>--cols-gwas1</code>, <code>--cols-gwas2</code>, <code>--cols-eqtl</code>, <code>--cols-map</code>.</p>
+<div class="section level4">
+<h4 id="gwas-summary-statistics-two-populations">GWAS summary statistics (two populations)<a class="anchor" aria-label="anchor" href="#gwas-summary-statistics-two-populations"></a>
+</h4>
+<p>Required columns (default names in parentheses):</p>
+<ul>
+<li>Chromosome (<code>chr</code>)</li>
+<li>Position (<code>pos38</code>)</li>
+<li>Effect allele (<code>eff</code>)</li>
+<li>Reference allele (<code>ref</code>)</li>
+<li>Effect size (<code>beta</code>)</li>
+<li>Standard error (<code>se</code>)</li>
+<li>Sample size (<code>N</code>)</li>
+</ul>
+<p>Example override:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">--cols-gwas1</span> chr=CHR,pos38=BP,eff=A1,ref=A2,beta=BETA,se=SE,N=N</span></code></pre></div>
+</div>
+<div class="section level4">
+<h4 id="eqtl-weights-two-populations">eQTL weights (two populations)<a class="anchor" aria-label="anchor" href="#eqtl-weights-two-populations"></a>
+</h4>
+<p>Required columns (default names in parentheses):</p>
+<ul>
+<li>Gene ID (<code>gene</code>)</li>
+<li>Weight (<code>weight</code>)</li>
+<li>Effect allele (<code>eff</code>)</li>
+<li>Reference allele (<code>ref</code>)</li>
+<li>Position (<code>pos38</code>)</li>
+<li>Chromosome (<code>chr</code>)</li>
+</ul>
+</div>
+<div class="section level4">
+<h4 id="ld-reference-plink">LD reference (PLINK)<a class="anchor" aria-label="anchor" href="#ld-reference-plink"></a>
+</h4>
+<p>Provide <code>--plink-prefix</code>:</p>
+<ul>
+<li>If you pass a template containing <code>{CHR}</code>, the CLI will substitute it for each chromosome. Example: <code>/path/to/tgp_chr{CHR}</code>.</li>
+<li>If you pass a single prefix without <code>{CHR}</code>, it will be used for all chromosomes.</li>
+</ul>
+</div>
+<div class="section level4">
+<h4 id="population-map">Population map<a class="anchor" aria-label="anchor" href="#population-map"></a>
+</h4>
+<p>Tab-delimited file with at least:</p>
+<ul>
+<li>Sample ID (<code>id</code>)</li>
+<li>Population label (<code>pop</code>)</li>
+</ul>
+<p>The package ships an example at <code>inst/extdata/popmap.txt</code>.</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="output-files">Output files<a class="anchor" aria-label="anchor" href="#output-files"></a>
+</h3>
+<p>The CLI creates an output directory <code>--out</code> containing:</p>
+<ul>
+<li>
+<code>&lt;prefix&gt;.log</code>: run log (start/end time + per-chr progress + parameter estimates).</li>
+<li>
+<code>&lt;prefix&gt;_results.rds</code>: a single RDS containing inputs + results.</li>
+<li>
+<code>&lt;prefix&gt;_pvalues.tsv</code>: tab-separated p-value table.</li>
+<li>
+<code>per_chr/</code>: per-chromosome intermediate RDS output (optional).</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="show-all-options">Show all options<a class="anchor" aria-label="anchor" href="#show-all-options"></a>
+</h3>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">taco</span> <span class="at">--help</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="results">Results<a class="anchor" aria-label="anchor" href="#results"></a>
@@ -559,7 +649,7 @@
 <h3 id="basic-statistics">Basic Statistics<a class="anchor" aria-label="anchor" href="#basic-statistics"></a>
 </h3>
 <p>We can inspect the estimated matrices and the number of significant genes identified.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Estimated Matrices</span></span>
 <span><span class="va">matrix_stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Matrix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Omegahat_grex"</span>, <span class="st">"Omegahat_alt"</span>, <span class="st">"Sigmahat"</span><span class="op">)</span>,</span>
@@ -597,12 +687,12 @@
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Correlation of Omegahat_grex</span></span>
 <span><span class="va">om_grex_corr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">Omegahat_grex</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">Omegahat_grex</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="va">Omegahat_grex</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Correlation of GReX = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">om_grex_corr</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "Correlation of GReX = 0.7965"</span></span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Significance Counts (Bonferroni threshold)</span></span>
 <span><span class="va">threshold</span> <span class="op">&lt;-</span> <span class="fl">0.05</span> <span class="op">/</span> <span class="va">G</span></span>
 <span><span class="va">sig_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -641,7 +731,7 @@
 </tbody>
 </table>
 <p>Then, we prepare the data for visualization:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  taco <span class="op">=</span> <span class="va">out_gmm</span><span class="op">$</span><span class="va">p</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
 <span>  grex0 <span class="op">=</span> <span class="va">out_grex0</span><span class="op">$</span><span class="va">p</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
@@ -654,7 +744,7 @@
 <h3 id="qq-plot">QQ Plot<a class="anchor" aria-label="anchor" href="#qq-plot"></a>
 </h3>
 <p>We visualize the <span class="math inline">\(p\)</span>-value distribution using <code>plot_qq</code> to compare TACO, TACO (<span class="math inline">\(\rho_{\alpha}\)</span> = 0), TACO (<span class="math inline">\(\boldsymbol{\Omega}_{\gamma}\)</span> = 0), and TWAS.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pslist</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="va">data</span><span class="op">$</span><span class="va">taco</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">taco</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>  <span class="va">data</span><span class="op">$</span><span class="va">grex0</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">grex0</span><span class="op">)</span><span class="op">]</span>,</span>
@@ -678,7 +768,7 @@
 <h3 id="scatter-plot">Scatter Plot<a class="anchor" aria-label="anchor" href="#scatter-plot"></a>
 </h3>
 <p>Visualize the comparison between TACO and TACO (<span class="math inline">\(\rho_{\alpha}\)</span> = 0) using <code>plot_scat</code>.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">gene_use</span>, <span class="va">genemap</span><span class="op">$</span><span class="va">gene_id</span><span class="op">)</span></span>
 <span><span class="va">gene_names</span> <span class="op">&lt;-</span> <span class="va">genemap</span><span class="op">$</span><span class="va">gene_name</span><span class="op">[</span><span class="va">idx</span><span class="op">]</span></span>
 <span></span>
@@ -700,25 +790,26 @@
 <h3 id="manhattan-plot">Manhattan Plot<a class="anchor" aria-label="anchor" href="#manhattan-plot"></a>
 </h3>
 <p>Finally, we visualize the results using a Manhattan plot to compare TACO and TACO (<span class="math inline">\(\rho_{\alpha}\)</span> = 0) using <code>plot_mh</code>.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">gene_use</span>, <span class="va">genemap</span><span class="op">$</span><span class="va">gene_id</span><span class="op">)</span></span>
-<span><span class="va">gene_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span><span class="va">genelist</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  chr <span class="op">=</span> <span class="va">genemap</span><span class="op">$</span><span class="va">chr</span><span class="op">[</span><span class="va">idx</span><span class="op">]</span>,</span>
 <span>  pos38 <span class="op">=</span> <span class="va">genemap</span><span class="op">$</span><span class="va">start</span><span class="op">[</span><span class="va">idx</span><span class="op">]</span>,</span>
 <span>  gene <span class="op">=</span> <span class="va">genemap</span><span class="op">$</span><span class="va">gene_name</span><span class="op">[</span><span class="va">idx</span><span class="op">]</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span><span class="va">gene_list</span><span class="op">)</span></span>
-<span><span class="va">gene_list</span> <span class="op">&lt;-</span> <span class="va">gene_list</span><span class="op">[</span><span class="va">keep</span>, <span class="op">]</span></span>
+<span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span><span class="va">genelist</span><span class="op">)</span></span>
+<span><span class="va">genelist</span> <span class="op">&lt;-</span> <span class="va">genelist</span><span class="op">[</span><span class="va">keep</span>, <span class="op">]</span></span>
 <span><span class="va">ps1</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">taco</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span></span>
 <span><span class="va">ps2</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">grex0</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">fig</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_mh.html">plot_mh</a></span><span class="op">(</span></span>
 <span>  ps1 <span class="op">=</span> <span class="va">ps1</span>,</span>
 <span>  ps2 <span class="op">=</span> <span class="va">ps2</span>,</span>
-<span>  gene_list <span class="op">=</span> <span class="va">gene_list</span>,</span>
+<span>  gene_list <span class="op">=</span> <span class="va">genelist</span>,</span>
 <span>  methods <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TACO"</span>, <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="st">"TACO ("</span> <span class="op">*</span> <span class="va">rho</span><span class="op">[</span><span class="va">alpha</span><span class="op">]</span> <span class="op">*</span> <span class="st">" = 0)"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fig</span><span class="op">)</span></span></code></pre></div>
+<p><img src="taco_files/figure-html/manhattan-1.png" width="700"></p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>

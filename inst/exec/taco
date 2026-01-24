@@ -1,0 +1,22 @@
+#!/usr/bin/env bash#!/usr/bin/env sh
+
+set -euo pipefail# Installed CLI entrypoint for the taco package.
+
+# Usage: taco --help
+
+# Locate the installed CLI script from the taco package and run it.
+
+# This relies on R being available on PATH.exec Rscript -e 'args <- commandArgs(trailingOnly=TRUE); script <- system.file("scripts", "taco_cli.R", package="taco"); if (script == "") stop("Cannot find taco_cli.R (is the taco package installed?)"); source(script);' --args "$@"
+
+
+RSCRIPT_BIN="${RSCRIPT_BIN:-Rscript}"
+
+cli_script="$(${RSCRIPT_BIN} -e 'cat(system.file("scripts", "taco_cli.R", package = "taco"))')"
+
+if [[ -z "${cli_script}" || ! -f "${cli_script}" ]]; then
+  echo "ERROR: cannot find taco CLI script inside the installed package." >&2
+  echo "       Is the taco package installed (and on .libPaths())?" >&2
+  exit 1
+fi
+
+exec "${RSCRIPT_BIN}" "${cli_script}" "$@"

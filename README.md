@@ -59,6 +59,25 @@ You can install the development version of taco from
 devtools::install_github("JONATHONCHOW/taco")
 ```
 
+## Command line interface (CLI)
+
+After installing the package, an executable called `taco` is installed.
+
+It implements the same three steps as the vignette:
+
+1.  compute per-chromosome LD / TWAS inputs,
+2.  estimate covariance components (marginal or joint; with jackknife
+    SE),
+3.  run TACO GMM and output p-values.
+
+For usage:
+
+``` bash
+taco --help
+```
+
+See `vignettes/taco.Rmd` (“CLI” section) for a full example.
+
 ## Tutorials and reproducibility
 
 The tutorials for using taco and codes for reproducing the simulation
