@@ -2,10 +2,10 @@
 # Generator token: 10BE3573-1514-4C36-9D1C-5A225CD40393
 
 fast_cor_cpp <- function(X) {
-    .Call('_taco_fast_cor_cpp', PACKAGE = 'taco', X)
+    .Call(`_taco_fast_cor_cpp`, X)
 }
 
 fast_cor_cross_cpp <- function(Y, X) {
-    .Call('_taco_fast_cor_cross_cpp', PACKAGE = 'taco', Y, X)
+    .Call(`_taco_fast_cor_cross_cpp`, Y, X)
 }
 

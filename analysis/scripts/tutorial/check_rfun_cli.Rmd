@@ -1,0 +1,154 @@
+---
+title: "Check TACO between R function and CLI"
+output: html_document
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+# R function
+
+We first show results from the R function implementation of TACO.
+
+```{r}
+library(taco)
+data <- readRDS(system.file("extdata", "afr/afr_height_results.RDS", package = "taco"))
+```
+
+```{r}
+pslist <- list(
+  data$taco[is.finite(data$taco)],
+  data$grex0[is.finite(data$grex0)],
+  data$alt0[is.finite(data$alt0)],
+  data$twas[is.finite(data$twas)]
+)
+fig <- plot_qq(
+  ps_list = pslist,
+  methods = c(
+    "TACO",
+    expression("TACO (" * rho[alpha] * " = 0)"),
+    expression("TACO (" * Omega[gamma] * " = 0)"),
+    "TWAS"
+  ),
+  plot_colors = c("#FF7F00", "#377EB8", "#F781BF", "#4DAF4A")
+)
+print(fig)
+```
+
+```{r}
+idx <- match(data$gene_use, genemap$gene_id)
+gene_names <- genemap$gene_name[idx]
+
+keep <- !is.na(gene_names)
+gene_names <- gene_names[keep]
+ps1 <- data$taco[keep]
+ps2 <- data$grex0[keep]
+
+fig <- plot_scat(
+  ps1 = ps1,
+  ps2 = ps2,
+  gene = gene_names,
+  methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"))
+)
+print(fig)
+```
+
+```{r}
+idx <- match(data$gene_use, genemap$gene_id)
+genelist <- data.frame(
+  chr = genemap$chr[idx],
+  pos38 = genemap$start[idx],
+  gene = genemap$gene_name[idx]
+)
+keep <- complete.cases(genelist)
+genelist <- genelist[keep, ]
+ps1 <- data$taco[keep]
+ps2 <- data$grex0[keep]
+
+fig <- plot_mh(
+  ps1 = ps1,
+  ps2 = ps2,
+  gene_list = genelist,
+  methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"))
+)
+print(fig)
+```
+
+# CLI
+
+We can now repeat the same plots as above using the CLI results.
+
+```{r}
+data <- read.table("/home/rzhouau/Projects/taco/analysis/output/tutorial/output_taco_cli_pvalues.tsv", header = TRUE, sep = "\t")
+
+data <- list(
+  taco = data$taco_marg,
+  grex0 = data$grex0_marg,
+  alt0 = data$alt0_marg,
+  twas = data$twas1,
+  gene_use = data$gene
+)
+```
+
+```{r}
+pslist <- list(
+  data$taco[is.finite(data$taco)],
+  data$grex0[is.finite(data$grex0)],
+  data$alt0[is.finite(data$alt0)],
+  data$twas[is.finite(data$twas)]
+)
+fig <- plot_qq(
+  ps_list = pslist,
+  methods = c(
+    "TACO",
+    expression("TACO (" * rho[alpha] * " = 0)"),
+    expression("TACO (" * Omega[gamma] * " = 0)"),
+    "TWAS"
+  ),
+  plot_colors = c("#FF7F00", "#377EB8", "#F781BF", "#4DAF4A")
+)
+print(fig)
+```
+
+```{r}
+idx <- match(data$gene_use, genemap$gene_id)
+gene_names <- genemap$gene_name[idx]
+
+keep <- !is.na(gene_names)
+gene_names <- gene_names[keep]
+ps1 <- data$taco[keep]
+ps2 <- data$grex0[keep]
+
+fig <- plot_scat(
+  ps1 = ps1,
+  ps2 = ps2,
+  gene = gene_names,
+  methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"))
+)
+print(fig)
+```
+
+```{r}
+idx <- match(data$gene_use, genemap$gene_id)
+genelist <- data.frame(
+  chr = genemap$chr[idx],
+  pos38 = genemap$start[idx],
+  gene = genemap$gene_name[idx]
+)
+keep <- complete.cases(genelist)
+genelist <- genelist[keep, ]
+ps1 <- data$taco[keep]
+ps2 <- data$grex0[keep]
+
+fig <- plot_mh(
+  ps1 = ps1,
+  ps2 = ps2,
+  gene_list = genelist,
+  methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"))
+)
+print(fig)
+```

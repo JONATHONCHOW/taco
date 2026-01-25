@@ -76,6 +76,56 @@ For usage:
 taco --help
 ```
 
+| Option            | Description                                                                            |
+|:------------------|:---------------------------------------------------------------------------------------|
+| `--gwas1`         | GWAS summary stats for pop1                                                            |
+| `--gwas2`         | GWAS summary stats for pop2                                                            |
+| `--eqtl1`         | eQTL weights for pop1                                                                  |
+| `--eqtl2`         | eQTL weights for pop2                                                                  |
+| `--plink-prefix`  | PLINK prefix. Use either a single prefix or a template with `{CHR}` placeholder.       |
+| `--map`           | Sample to population map file                                                          |
+| `--pop1`          | Population 1 label \[default: `AFR`\]                                                  |
+| `--pop2`          | Population 2 label \[default: `EUR`\]                                                  |
+| `--chr`           | Chromosomes, e.g. 1-22 or 1,2,5 \[default: `1-22`\]                                    |
+| `--minsnp`        | Min SNP per gene \[default: `2`\]                                                      |
+| `--cols-gwas1`    | Override GWAS1 cols, e.g. `chr=chr,pos38=pos38,eff=eff,ref=ref,beta=beta,se=se,N=N`    |
+| `--cols-gwas2`    | Override GWAS2 cols                                                                    |
+| `--cols-eqtl`     | Override eQTL cols, e.g. `chr=chr,pos38=pos38,gene=gene,weight=weight,eff=eff,ref=ref` |
+| `--cols-map`      | Override map cols, e.g. `id=id,pop=pop`                                                |
+| `--method`        | Parameter estimation: `marginal`\|`joint`\|`both` \[default: `marginal`\]              |
+| `--jknife`        | Use jackknife SE inside taco\_esti \[default: `TRUE`\]                                 |
+| `--nblocks`       | Jackknife blocks \[default: `200`\]                                                    |
+| `--parallel-chr`  | Compute 22 chr in parallel (uses `parallel::mclapply`) \[default: `FALSE`\]            |
+| `--ncores`        | Cores for parallel-chr \[default: `2`\]                                                |
+| `--use-fast-cor`  | Use fast\_cor for correlation \[default: `TRUE`\]                                      |
+| `-o`, `--out`     | Output directory \[default: `taco_cli_out`\]                                           |
+| `--prefix`        | Output prefix \[default: `taco`\]                                                      |
+| `--log`           | Log file path (default: `<out>/<prefix>.log`)                                          |
+| `--save-per-chr`  | Save each chr’s taco\_ld output to `<out>/per_chr` \[default: `TRUE`\]                 |
+| `--save-tsv`      | Save main p-values table as TSV \[default: `TRUE`\]                                    |
+| `--seed`          | Random seed for any stochastic steps \[default: `1`\]                                  |
+| `--verbose`       | Print log on screen \[default: `TRUE`\]                                                |
+| `--keep-matrices` | Keep yhat matrices in final output RDS (may be large) \[default: `FALSE`\]             |
+| `-h`, `--help`    | Show this help message and exit                                                        |
+
+If you get `command not found`, it usually means the installed
+executable (`system.file("exec","taco", package = "taco")`) is not on
+your `PATH`. You have two easy options:
+
+1.  Run it via `system.file()` (works everywhere):
+
+``` bash
+"$(Rscript -e 'cat(system.file("exec","taco", package="taco"))')" --help
+```
+
+2.  (Recommended for conda) symlink it into `$CONDA_PREFIX/bin` so you
+    can run `taco` directly:
+
+``` bash
+ln -sf "$(Rscript -e 'cat(system.file("exec","taco", package="taco"))')" "$CONDA_PREFIX/bin/taco"
+chmod +x "$CONDA_PREFIX/bin/taco"
+```
+
 See `vignettes/taco.Rmd` (“CLI” section) for a full example.
 
 ## Tutorials and reproducibility

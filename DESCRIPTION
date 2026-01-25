@@ -1,6 +1,6 @@
 Package: taco
 Title: Leveraging Trans-Ancestry Gene Co-Regulation for Transcriptome-Wide Association Studies
-Version: 1.3.0
+Version: 1.4.0
 Authors@R: c(
     person("Rijiang", "Zhou", email = "rzhouau@connect.ust.hk", role = c("aut", "ctb", "cre")),
     person("Mingxuan", "Cai", email = "mingxcai@cityu.edu.hk", role = c("aut", "ctb"))

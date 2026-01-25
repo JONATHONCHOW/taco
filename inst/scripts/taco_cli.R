@@ -11,13 +11,17 @@ suppressPackageStartupMessages({
 	library(stats)
 })
 
-helpers_path <- system.file("R", "cli_helpers.R", package = "taco")
-if (!nzchar(helpers_path)) {
-	# dev-mode fallback
-	this_file <- tryCatch(normalizePath(sys.frame(1)$ofile), error = function(e) "")
+helpers_path <- system.file("scripts", "cli_helpers.R", package = "taco")
+if (!nzchar(helpers_path) || !file.exists(helpers_path)) {
+	# dev-mode fallback (when running from a source checkout)
+	args_file <- sub("^--file=", "", commandArgs(trailingOnly = FALSE)[grepl("^--file=", commandArgs(trailingOnly = FALSE))][1])
+	this_file <- tryCatch(normalizePath(args_file), error = function(e) "")
 	# expected layout: <repo>/inst/scripts/taco_cli.R
-	repo_root <- if (nzchar(this_file)) dirname(dirname(dirname(this_file))) else getwd()
-	helpers_path <- file.path(repo_root, "R", "cli_helpers.R")
+	repo_root <- if (nzchar(this_file)) dirname(dirname(dirname(this_file))) else normalizePath(getwd())
+	helpers_path <- file.path(repo_root, "inst", "scripts", "cli_helpers.R")
+}
+if (!nzchar(helpers_path) || !file.exists(helpers_path)) {
+	stop("Cannot locate taco CLI helpers. Tried: ", helpers_path)
 }
 source(helpers_path)
 
@@ -65,7 +69,7 @@ run_start <- Sys.time()
 
 set.seed(opt$seed)
 
-if (is.null(opt$gwas1) || is.null(opt$gwas2) || is.null(opt$eqtl1) || is.null(opt$eqtl2) || is.null(opt$plink_prefix) || is.null(opt$map)) {
+if (is.null(opt$gwas1) || is.null(opt$gwas2) || is.null(opt$eqtl1) || is.null(opt$eqtl2) || is.null(opt$`plink-prefix`) || is.null(opt$map)) {
 	stop("Missing required inputs: --gwas1 --gwas2 --eqtl1 --eqtl2 --plink-prefix --map")
 }
 
@@ -297,9 +301,9 @@ run_one_chr <- function(chr_i, chr_idx, chr_total) {
 	}
 
 	if (isTRUE(opt$`save-per-chr`)) {
-		out_dir_chr <- file.path(opt$out, "per_chr")
+		out_dir_chr <- file.path(opt$out, sprintf("%s_perchr", opt$prefix))
 		dir.create(out_dir_chr, showWarnings = FALSE, recursive = TRUE)
-		saveRDS(out, file.path(out_dir_chr, sprintf("%s_chr%d.rds", opt$prefix, chr_i)))
+		saveRDS(out, file.path(out_dir_chr, sprintf("chr%d.rds", chr_i)))
 	}
 
 	.taco_log(sprintf("[CHR %d/%d] Done chr %s (G=%d, p=%d)", chr_idx, chr_total, chr_i, G, p), file = log_file, verbose = opt$verbose)

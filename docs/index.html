@@ -26,7 +26,7 @@
     
     <a class="navbar-brand me-2" href="index.html">taco</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
 
     
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -110,6 +110,147 @@
 </ol>
 <p>For usage:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">taco</span> <span class="at">--help</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="17%">
+<col width="82%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Option</th>
+<th align="left">Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>--gwas1</code></td>
+<td align="left">GWAS summary stats for pop1</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--gwas2</code></td>
+<td align="left">GWAS summary stats for pop2</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--eqtl1</code></td>
+<td align="left">eQTL weights for pop1</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--eqtl2</code></td>
+<td align="left">eQTL weights for pop2</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--plink-prefix</code></td>
+<td align="left">PLINK prefix. Use either a single prefix or a template with <code>{CHR}</code> placeholder.</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--map</code></td>
+<td align="left">Sample to population map file</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--pop1</code></td>
+<td align="left">Population 1 label [default: <code>AFR</code>]</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--pop2</code></td>
+<td align="left">Population 2 label [default: <code>EUR</code>]</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--chr</code></td>
+<td align="left">Chromosomes, e.g. 1-22 or 1,2,5 [default: <code>1-22</code>]</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--minsnp</code></td>
+<td align="left">Min SNP per gene [default: <code>2</code>]</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--cols-gwas1</code></td>
+<td align="left">Override GWAS1 cols, e.g. <code>chr=chr,pos38=pos38,eff=eff,ref=ref,beta=beta,se=se,N=N</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--cols-gwas2</code></td>
+<td align="left">Override GWAS2 cols</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--cols-eqtl</code></td>
+<td align="left">Override eQTL cols, e.g. <code>chr=chr,pos38=pos38,gene=gene,weight=weight,eff=eff,ref=ref</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--cols-map</code></td>
+<td align="left">Override map cols, e.g. <code>id=id,pop=pop</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--method</code></td>
+<td align="left">Parameter estimation: <code>marginal</code>|<code>joint</code>|<code>both</code> [default: <code>marginal</code>]</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--jknife</code></td>
+<td align="left">Use jackknife SE inside taco_esti [default: <code>TRUE</code>]</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--nblocks</code></td>
+<td align="left">Jackknife blocks [default: <code>200</code>]</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--parallel-chr</code></td>
+<td align="left">Compute 22 chr in parallel (uses <code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply</a></code>) [default: <code>FALSE</code>]</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--ncores</code></td>
+<td align="left">Cores for parallel-chr [default: <code>2</code>]</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--use-fast-cor</code></td>
+<td align="left">Use fast_cor for correlation [default: <code>TRUE</code>]</td>
+</tr>
+<tr class="odd">
+<td align="left">
+<code>-o</code>, <code>--out</code>
+</td>
+<td align="left">Output directory [default: <code>taco_cli_out</code>]</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--prefix</code></td>
+<td align="left">Output prefix [default: <code>taco</code>]</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--log</code></td>
+<td align="left">Log file path (default: <code>&lt;out&gt;/&lt;prefix&gt;.log</code>)</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--save-per-chr</code></td>
+<td align="left">Save each chr’s taco_ld output to <code>&lt;out&gt;/per_chr</code> [default: <code>TRUE</code>]</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--save-tsv</code></td>
+<td align="left">Save main p-values table as TSV [default: <code>TRUE</code>]</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--seed</code></td>
+<td align="left">Random seed for any stochastic steps [default: <code>1</code>]</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>--verbose</code></td>
+<td align="left">Print log on screen [default: <code>TRUE</code>]</td>
+</tr>
+<tr class="even">
+<td align="left"><code>--keep-matrices</code></td>
+<td align="left">Keep yhat matrices in final output RDS (may be large) [default: <code>FALSE</code>]</td>
+</tr>
+<tr class="odd">
+<td align="left">
+<code>-h</code>, <code>--help</code>
+</td>
+<td align="left">Show this help message and exit</td>
+</tr>
+</tbody>
+</table>
+<p>If you get <code>command not found</code>, it usually means the installed executable (<code>system.file("exec","taco", package = "taco")</code>) is not on your <code>PATH</code>. You have two easy options:</p>
+<ol style="list-style-type: decimal"><li>Run it via <code><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file()</a></code> (works everywhere):</li></ol>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="st">"</span><span class="va">$(</span><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'cat(system.file("exec","taco", package="taco"))'</span><span class="va">)</span><span class="st">"</span> <span class="at">--help</span></span></code></pre></div>
+<ol start="2" style="list-style-type: decimal"><li>(Recommended for conda) symlink it into <code>$CONDA_PREFIX/bin</code> so you can run <code>taco</code> directly:</li></ol>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-sf</span> <span class="st">"</span><span class="va">$(</span><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'cat(system.file("exec","taco", package="taco"))'</span><span class="va">)</span><span class="st">"</span> <span class="st">"</span><span class="va">$CONDA_PREFIX</span><span class="st">/bin/taco"</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x <span class="st">"</span><span class="va">$CONDA_PREFIX</span><span class="st">/bin/taco"</span></span></code></pre></div>
 <p>See <code>vignettes/taco.Rmd</code> (“CLI” section) for a full example.</p>
 </div>
 <div class="section level2">

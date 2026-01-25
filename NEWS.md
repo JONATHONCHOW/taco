@@ -16,4 +16,4 @@
 
 # taco 1.4.0
 
-* Added vignettes with simulation and real data, mainly including plotting and experimental analysis; the original R scripts will be added later to the `analysis` file.
+* Fixed bugs of RcppParallel and CLI, and modified some statements of Quick Start.

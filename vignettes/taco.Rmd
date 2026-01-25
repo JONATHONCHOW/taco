@@ -45,6 +45,21 @@ You can verify the CLI installation by running:
 taco --help
 ```
 
+If `taco` is not found on your `PATH`, you can still run the installed CLI
+reliably via `system.file()`:
+
+```bash
+"$(Rscript -e 'cat(system.file("exec","taco", package="taco"))')" --help
+```
+
+In conda environments, a convenient setup is to symlink the installed executable
+into `$CONDA_PREFIX/bin` so you can run `taco` directly:
+
+```bash
+ln -sf "$(Rscript -e 'cat(system.file("exec","taco", package="taco"))')" "$CONDA_PREFIX/bin/taco"
+chmod +x "$CONDA_PREFIX/bin/taco"
+```
+
 In the following sections, we demonstrate TACO analysis using R functions and CLI, respectively.
 
 # Data Preparation
@@ -102,24 +117,33 @@ pos38 <- bigsnp::snp_modifyBuild(
 
 ## Step 1: Calculate LD and Prepare Data
 
-The function `taco_ld` is used to process LD and summary statistics. Using the datasets mentioned above, the following code demonstrates processing for chromosome 1 (please replace the paths with your actual file paths).
+The function `taco_ld` is used to process LD and summary statistics. Using the datasets mentioned above, the following code demonstrates processing for chromosome 22 (please replace the paths with your actual file paths).
 
 ```{r run_taco_ld, eval=FALSE}
-taco_ld <- function(
-    gwas1_file = "path/to/afr_height_gwas.txt.gz",
-    gwas2_file = "path/to/eur_height_gwas.txt.gz",
-    eqtl1_file = "path/to/afr_eqtl.txt.gz",
-    eqtl2_file = "path/to/eur_eqtl.txt.gz",
-    plink_file = "path/to/tgp_chr1",
-    map_file = "path/to/popmap.txt",
-    pop1 = "AFR",
-    pop2 = "EUR",
-    chr_i = 1,
-    minsnp = 2,
-    cols_gwas1 = list(chr = "chr", pos38 = "pos38", eff = "eff", ref = "ref", beta = "beta", se = "se", N = "N"),
-    cols_gwas2 = list(chr = "chr", pos38 = "pos38", eff = "eff", ref = "ref", beta = "beta", se = "se", N = "N"),
-    cols_eqtl = list(gene = "gene", weight = "weight", eff = "eff", ref = "ref", pos38 = "pos38", chr = "chr"),
-    cols_map = list(id = "id", pop = "pop"))
+# Find your own working directory
+setwd(here::here("analysis"))
+
+library(taco)
+
+# Run taco_ld function with chromosome 22
+output_taco_rfun_chr22 <- taco_ld(
+  gwas1_file = "data/sumstats/afr_height_gwas.txt.gz",
+  gwas2_file = "data/sumstats/eur_height_gwas.txt.gz",
+  eqtl1_file = "data/eqtl/afr_eqtl.txt.gz",
+  eqtl2_file = "data/eqtl/eur_eqtl.txt.gz",
+  plink_file = "data/genome/tgp_chr22",
+  map_file = system.file("extdata", "popmap.txt", package = "taco"),
+  pop1 = "AFR",
+  pop2 = "EUR",
+  chr_i = 22,
+  minsnp = 2,
+  cols_gwas1 = list(chr = "chr", pos38 = "pos38", eff = "eff", ref = "ref", beta = "beta", se = "se", N = "N"),
+  cols_gwas2 = list(chr = "chr", pos38 = "pos38", eff = "eff", ref = "ref", beta = "beta", se = "se", N = "N"),
+  cols_eqtl = list(gene = "gene", weight = "weight", eff = "eff", ref = "ref", pos38 = "pos38", chr = "chr"),
+  cols_map = list(id = "id", pop = "pop")
+)
+saveRDS(output_taco_rfun_chr22, file = "output/tutorial/output_taco_rfun_chr22.rds")
+print("TACO R function tutorial for taco_ld run completed.")
 ```
 
 Repeat this function for chromosomes 1-22 and save the output as `.RDS` files for subsequent analysis. In this example, we assume the data has been processed and we load the pre-calculated data files for chromosomes 1-22.
@@ -190,9 +214,19 @@ $$
 
 We define the outcome $y$ (e.g., squared Z-scores) as a function of Gene LD scores ($l_G$) and SNP LD scores ($l_S$):
 
-$$ y = \omega_{\alpha} l_G + \omega_{\gamma} l_S + \epsilon $$
+$$ y = \omega_{\alpha} l_G + \omega_{\gamma} l_S + \epsilon. $$
 
 Here, $\omega_{\alpha}$ represents the GReX variance and $\omega_{\gamma}$ represents the polygenic pleiotropy variance. We denote the design matrix as $X = [l_G, l_S]$.
+
+Following the philosophy of stratified LD score regression (S-LDSC), we estimate these coefficients using weighted least squares (WLS), rather than ordinary least squares, to account for the variance difference of different genes. Concretely, for each regression we solve:
+
+$$
+\hat{\boldsymbol{\omega}} = \arg\min_{\boldsymbol{\omega}} (y - X\boldsymbol{\omega})^{\top} W (y - X\boldsymbol{\omega}),
+$$
+
+where $W$ is a diagonal weight matrix.
+
+For uncertainty quantification, we use a (block) jackknife (again mirroring LD score regression practice): we recompute the WLS estimates leaving out each genomic block in turn, and use the resulting variability to obtain standard errors.
 
 We provide two methods for estimation: Joint Estimation and Marginal Estimation.
 
@@ -207,15 +241,12 @@ $$
 &\approx \begin{bmatrix} \text{Var}(l_G) & \text{Cov}(l_G, l_S) \\ \text{Cov}(l_S, l_G) & \text{Var}(l_S) \end{bmatrix}^{-1} \sigma^2 \\
 &= \frac{1}{\text{Var}(l_G)\text{Var}(l_S) - \text{Cov}(l_G, l_S)^2} \begin{bmatrix} \text{Var}(l_S) & -\text{Cov}(l_G, l_S) \\ -\text{Cov}(l_S, l_G) & \text{Var}(l_G) \end{bmatrix} \sigma^2 \\
 &= \frac{1}{\text{Var}(l_G)\text{Var}(l_S)\left(1 - \frac{\text{Cov}(l_G, l_S)^2}{\text{Var}(l_G)\text{Var}(l_S)}\right)} \begin{bmatrix} \dots \end{bmatrix} \sigma^2 \\
-&\propto \frac{1}{1 - r^2_{l_G, l_S}}
+&\propto \frac{1}{1 - r^2_{l_G, l_S}}.
 \end{aligned}
 $$
 We use `taco_esti` for estimation:
 
 ```{r joint_estimation}
-# Create null model matrix for later use
-Omega0_alt <- Omega0_grex <- matrix(c(1e-12, 1e-20, 1e-20, 1e-12), 2, 2)
-
 # Select null SNPs for intercept estimation
 idx_null <- which(ztwas1^2 < 10 & ztwas2^2 < 10)
 
@@ -271,12 +302,12 @@ Alternatively, parameters can be estimated using marginal regression. While join
 
 Therefore, we use Marginal Estimation, which runs separate regressions for Gene and SNP components:
 
-\begin{equation}
+$$
 \begin{aligned}
-y = \omega_{\alpha}^{\text{marg}} l_{G} + \epsilon_{G} \\
-y = \omega_{\gamma}^{\text{marg}} l_{S} + \epsilon_{S}
+y = \omega_{\alpha}^{\text{marg}} l_{G} + \epsilon_{G}, \\
+y = \omega_{\gamma}^{\text{marg}} l_{S} + \epsilon_{S}.
 \end{aligned}
-\end{equation}
+$$
 
 When Gene and SNP components are independent (i.e., $\text{Cov}(l_G, l_S) = 0$), the joint and marginal estimates are equivalent:
 
@@ -287,14 +318,14 @@ $$
 \approx \begin{bmatrix} l_G^{\top} l_G & l_G^{\top} l_S \\ l_S^{\top} l_G & l_S^{\top} l_S \end{bmatrix}^{-1} \begin{bmatrix} l_G^{\top} y \\ l_S^{\top} y \end{bmatrix} \\
 &= \begin{bmatrix} l_G^{\top} l_G & 0 \\ 0 & l_S^{\top} l_S \end{bmatrix}^{-1} \begin{bmatrix} l_G^{\top} y \\ l_S^{\top} y \end{bmatrix}
 = \begin{bmatrix} (l_G^{\top} l_G)^{-1} l_G^{\top} y \\ (l_S^{\top} l_S)^{-1} l_S^{\top} y \end{bmatrix}
-= \begin{bmatrix} \hat{\omega}_{\alpha} \\ \hat{\omega}_{\gamma} \end{bmatrix}_{\text{marg}}
+= \begin{bmatrix} \hat{\omega}_{\alpha} \\ \hat{\omega}_{\gamma} \end{bmatrix}_{\text{marg}}.
 \end{aligned}
 $$
 
 However, when they are not independent, marginal estimates can be biased due to the correlation. We can derive this bias by substituting the true model (joint model) into the marginal estimator's expectation:
 
 The marginal estimator for the Gene component is derived from the regression of $y$ on $l_G$:
-$$ \hat{\omega}_{\alpha}^{\text{marg}} = \frac{\text{Cov}(l_G, y)}{\text{Var}(l_G)} $$
+$$ \hat{\omega}_{\alpha}^{\text{marg}} = \frac{\text{Cov}(l_G, y)}{\text{Var}(l_G)}. $$
 
 Using the true model defined above ($y = \omega_{\alpha} l_G + \omega_{\gamma} l_S + \epsilon$), we substitute $y$:
 
@@ -302,7 +333,7 @@ $$
 \begin{aligned}
 \mathbb{E}[\hat{\omega}_{\alpha}^{\text{marg}}] &= \frac{\text{Cov}(l_G, \omega_{\alpha} l_G + \omega_{\gamma} l_S)}{\text{Var}(l_G)} \\
 &= \frac{\omega_{\alpha}\text{Var}(l_G) + \omega_{\gamma}\text{Cov}(l_G, l_S)}{\text{Var}(l_G)} \\
-&= \omega_{\alpha} + \omega_{\gamma} \frac{\text{Cov}(l_G, l_S)}{\text{Var}(l_G)}
+&= \omega_{\alpha} + \omega_{\gamma} \frac{\text{Cov}(l_G, l_S)}{\text{Var}(l_G)}.
 \end{aligned}
 $$
 
@@ -406,7 +437,7 @@ Omegahat_grex <- matrix(c(Omegahat_grex[1, 1], covgrex, covgrex, Omegahat_grex[2
 
 Next, we apply the Generalized Method of Moments (GMM) to obtain the TACO estimator. The formula is as follows:
 
-\begin{equation}
+$$
   \begin{aligned}
     \hat{\alpha}^{\text{TACO}}_{1g}
      & =\arg\min\limits_{\alpha}
@@ -420,12 +451,70 @@ Next, we apply the Generalized Method of Moments (GMM) to obtain the TACO estima
     \text{Var}\left(\hat{\alpha}^{\text{TACO}}_{1g}\right)
      & =\left[\frac{\partial m(\alpha)^{\top}}{\partial \alpha}\boldsymbol{\Lambda}_1\frac{\partial m(\alpha)}{\partial \alpha}\right]^{-1}=\left[\frac{\boldsymbol{\omega}_{\alpha g,\cdot1}^{\top}}{\omega_{\alpha g,11}}\boldsymbol{\Lambda}_1\frac{\boldsymbol{\omega}_{\alpha g,\cdot1}}{\omega_{\alpha g,11}}\right]^{-1}.
   \end{aligned}
-  \label{taco_estimate}
-\end{equation}
+$$
 
 We calculate statistics for TACO, TACO ($\rho_{\alpha}$ = 0), TACO ($\boldsymbol{\Omega}_\gamma$ = 0), TWAS.
 
+In the GMM step, the crucial component involving the GReX covariance is the moment weighting derived from 
+$\boldsymbol{\Omega}_{\alpha}$. When we impose $\rho_{\alpha}=0$, the matrix reduces to a diagonal form:
+$$
+\boldsymbol{\Omega}_{\alpha} =
+\begin{bmatrix}
+\omega_{\alpha,11} & 0 \\
+0 & \omega_{\alpha,22}
+\end{bmatrix}.
+$$
+
+This diagonal structure eliminates cross-population sharing, since only the marginal variances remain. 
+Substituting into the estimator
+$\hat{\alpha}^{\text{TACO}}_{1g}
+= \left(\boldsymbol{v}_1^{\top}\boldsymbol{\Lambda}_1\boldsymbol{v}_1\right)^{-1}
+\boldsymbol{v}_1^{\top}\boldsymbol{\Lambda}_1
+\begin{bmatrix}
+  \hat{\alpha}_{1g} \\
+  \hat{\alpha}_{2g}
+\end{bmatrix}$
+where $\boldsymbol{v}_1 = \frac{\boldsymbol{\omega}_{\alpha g,\cdot1}}{\omega_{\alpha g,11}}$ shows that the direction vector collapses to the canonical basis:
+$$
+\boldsymbol{v}_1 = \frac{1}{\omega_{\alpha,11}}
+\begin{bmatrix}
+\omega_{\alpha,11} \\ 0
+\end{bmatrix}
+= \begin{bmatrix} 1 \\ 0 \end{bmatrix}
+= \boldsymbol{e}_1.
+$$
+
+In the limiting case where $\boldsymbol{\Omega}_{\alpha}$ is the zero matrix, the same direction $\boldsymbol{e}_1$ is obtained. 
+Thus,
+$$
+\hat{\alpha}^{\text{TACO}}_{1g}\!\left(
+\begin{bmatrix}
+\omega_{\alpha,11} & 0 \\
+0 & \omega_{\alpha,22}
+\end{bmatrix}
+\right)
+=
+\hat{\alpha}^{\text{TACO}}_{1g}\!\left(
+\begin{bmatrix}
+0 & 0 \\
+0 & 0
+\end{bmatrix}
+\right).
+$$
+In practice, setting the off-diagonal elements to zero removes information sharing across populations. 
+The diagonal entries serve primarily as numerical stabilizers, with implementations often replacing exact zeros 
+by a small $\epsilon$ to avoid singularities.
+
+TWAS can be viewed as a special limiting case of TACO where we assume no cross-population borrowing and no polygenic pleiotropy, and we use identity residual covariance (i.e., $\boldsymbol{\Omega}_{\alpha}=\mathbf{0}$, $\boldsymbol{\Omega}_{\gamma}=\mathbf{0}$, $C=I$). Under these constraints, TACO reduces to a single-population TWAS-style test based on the original $z$-scores (equivalently, inverse-variance weighting with independent residuals):
+
+$$
+    \hat{\alpha}^{\text{TACO}}_{1g} = \left(\boldsymbol{e}_1^{\top}\boldsymbol{\Lambda}_1\boldsymbol{e}_1\right)^{-1}\boldsymbol{e}_1^{\top}\boldsymbol{\Lambda}_1 \begin{bmatrix} \hat{\alpha}_{1g} \\ \hat{\alpha}_{2g} \end{bmatrix} = \left( \frac{1}{\hat{s}_{1g}^2} \right)^{-1} \frac{\hat{\alpha}_{1g}}{\hat{s}_{1g}^2} = \hat{\alpha}_{1g}.
+$$
+
 ```{r run_gmm}
+# Numerical-stability “near-zero” covariance matrices.
+Omega0_alt <- Omega0_grex <- matrix(c(1e-12, 1e-20, 1e-20, 1e-12), 2, 2)
+
 # TACO
 out_gmm <- taco_gmm(betas_twas, ses_twas, ld_gene, ld_snp, Omegahat_grex / G, Omegahat_alt / p, Sigmahat)
 # TACO (rho_alpha = 0)
@@ -444,18 +533,56 @@ This section mirrors the three-step workflow above, but runs end-to-end.
 ## Quick example
 
 ```bash
-taco \
-  --gwas1 afr_height_gwas.txt.gz \
-  --gwas2 eur_height_gwas.txt.gz \
-  --eqtl1 afr_eqtl.txt.gz \
-  --eqtl2 eur_eqtl.txt.gz \
-  --plink-prefix /path/to/tgp_chr{CHR} \
-  --map popmap.txt \
-  --pop1 AFR --pop2 EUR \
-  --chr 1-22 \
-  --method marginal \
-  --parallel-chr TRUE --ncores 8 \
-  --out taco_out --prefix height
+#!/bin/bash
+
+# Find your own working directory
+cd "$(dirname "$0")/../.." || exit
+
+echo "Current working directory: $(pwd)"
+
+# Create output directory
+mkdir -p output/tutorial
+
+# Get input file paths
+GWAS1="data/sumstats/afr_height_gwas.txt.gz"
+GWAS2="data/sumstats/eur_height_gwas.txt.gz"
+EQTL1="data/eqtl/afr_eqtl.txt.gz"
+EQTL2="data/eqtl/eur_eqtl.txt.gz"
+PLINK="data/genome/tgp_chr{CHR}"
+MAP=$(Rscript -e 'cat(system.file("extdata", "popmap.txt", package = "taco"))')
+
+echo "Running TACO CLI..."
+
+CMD=(
+  taco
+  --gwas1 "$GWAS1"
+  --gwas2 "$GWAS2"
+  --eqtl1 "$EQTL1"
+  --eqtl2 "$EQTL2"
+  --plink-prefix "$PLINK"
+  --map "$MAP"
+  --pop1 AFR --pop2 EUR
+  --chr 1-22
+  --minsnp 2
+  --cols-gwas1 chr=chr,pos38=pos38,eff=eff,ref=ref,beta=beta,se=se,N=N
+  --cols-gwas2 chr=chr,pos38=pos38,eff=eff,ref=ref,beta=beta,se=se,N=N
+  --cols-eqtl gene=gene,weight=weight,eff=eff,ref=ref,pos38=pos38,chr=chr
+  --cols-map id=id,pop=pop
+  --method both
+  --parallel-chr TRUE
+  --ncores 72
+  --use-fast-cor TRUE
+  --out output/tutorial
+  --prefix output_taco_cli
+  --save-per-chr TRUE
+  --save-tsv TRUE
+  --verbose TRUE
+  --keep-matrices FALSE
+)
+
+"${CMD[@]}"
+
+echo "TACO CLI run completed."
 ```
 
 ## Input files
@@ -474,12 +601,6 @@ Required columns (default names in parentheses):
 * Effect size (`beta`)
 * Standard error (`se`)
 * Sample size (`N`)
-
-Example override:
-
-```bash
---cols-gwas1 chr=CHR,pos38=BP,eff=A1,ref=A2,beta=BETA,se=SE,N=N
-```
 
 ### eQTL weights (two populations)
 
@@ -523,6 +644,38 @@ The CLI creates an output directory `--out` containing:
 ```bash
 taco --help
 ```
+
+| Option | Description |
+| :--- | :--- |
+| `--gwas1` | GWAS summary stats for pop1 |
+| `--gwas2` | GWAS summary stats for pop2 |
+| `--eqtl1` | eQTL weights for pop1 |
+| `--eqtl2` | eQTL weights for pop2 |
+| `--plink-prefix` | PLINK prefix. Use either a single prefix or a template with `{CHR}` placeholder. |
+| `--map` | Sample to population map file |
+| `--pop1` | Population 1 label [default: `AFR`] |
+| `--pop2` | Population 2 label [default: `EUR`] |
+| `--chr` | Chromosomes, e.g. 1-22 or 1,2,5 [default: `1-22`] |
+| `--minsnp` | Min SNP per gene [default: `2`] |
+| `--cols-gwas1` | Override GWAS1 cols, e.g. `chr=chr,pos38=pos38,eff=eff,ref=ref,beta=beta,se=se,N=N` |
+| `--cols-gwas2` | Override GWAS2 cols |
+| `--cols-eqtl` | Override eQTL cols, e.g. `chr=chr,pos38=pos38,gene=gene,weight=weight,eff=eff,ref=ref` |
+| `--cols-map` | Override map cols, e.g. `id=id,pop=pop` |
+| `--method` | Parameter estimation: `marginal`\|`joint`\|`both` [default: `marginal`] |
+| `--jknife` | Use jackknife SE inside taco_esti [default: `TRUE`] |
+| `--nblocks` | Jackknife blocks [default: `200`] |
+| `--parallel-chr` | Compute 22 chr in parallel (uses `parallel::mclapply`) [default: `FALSE`] |
+| `--ncores` | Cores for parallel-chr [default: `2`] |
+| `--use-fast-cor` | Use fast_cor for correlation [default: `TRUE`] |
+| `-o`, `--out` | Output directory [default: `taco_cli_out`] |
+| `--prefix` | Output prefix [default: `taco`] |
+| `--log` | Log file path (default: `<out>/<prefix>.log`) |
+| `--save-per-chr` | Save each chr's taco_ld output to `<out>/per_chr` [default: `TRUE`] |
+| `--save-tsv` | Save main p-values table as TSV [default: `TRUE`] |
+| `--seed` | Random seed for any stochastic steps [default: `1`] |
+| `--verbose` | Print log on screen [default: `TRUE`] |
+| `--keep-matrices` | Keep yhat matrices in final output RDS (may be large) [default: `FALSE`] |
+| `-h`, `--help` | Show this help message and exit |
 
 # Results
 

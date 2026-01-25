@@ -1,0 +1,7 @@
+PKG_CXXFLAGS += -DRCPP_PARALLEL_USE_TBB=1
+
+# Dynamically find the RcppParallel TBB library path
+TBB_DIR := $(shell "${R_HOME}/bin/Rscript" -e "cat(RcppParallel::tbbLibraryPath())")
+
+# Force linking against TBB
+PKG_LIBS += -L"$(TBB_DIR)" -Wl,-rpath,"$(TBB_DIR)" -ltbb -ltbbmalloc

@@ -23,15 +23,18 @@
 #' C1 <- fast_cor(X)
 #' C2 <- stats::cor(X)
 #' max(abs(C1 - C2))
-#'
 #' Cx1 <- fast_cor(Y, X)
 #' Cx2 <- stats::cor(Y, X)
 #' max(abs(Cx1 - Cx2))
 #'
 #' # timing (small benchmark; adjust sizes on your workstation)
-#' system.time(stats::cor(X))
-#' system.time(fast_cor(X))
+#' X <- matrix(rnorm(30000 * 10000), nrow = 30000, ncol = 10000)
+#' Y <- matrix(rnorm(30000 * 50), nrow = 30000, ncol = 50)
+#' system.time(stats::cor(Y, X))
+#' system.time(fast_cor(Y, X))
 #'
+#' @useDynLib taco, .registration = TRUE
+#' 
 #' @export
 fast_cor <- function(Y, X = NULL) {
   if (is.null(X)) {
