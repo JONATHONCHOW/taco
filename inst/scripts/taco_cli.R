@@ -49,11 +49,18 @@ option_list <- list(
 	make_option(c("-o", "--out"), type = "character", default = "taco_cli_out", help = "Output directory [default %default]"),
 	make_option(c("--prefix"), type = "character", default = "taco", help = "Output prefix [default %default]"),
 	make_option(c("--log"), type = "character", default = "", help = "Log file path (default: <out>/<prefix>.log)"),
-	make_option(c("--save-per-chr"), type = "logical", default = TRUE, help = "Save each chr's taco_ld output to <out>/per_chr [default %default]"),
+	make_option(c("--save-per-chr"), type = "logical", default = TRUE, help = "Save each chr's taco_ld output to <out>/<prefix>_perchr [default %default]"),
 	make_option(c("--save-tsv"), type = "logical", default = TRUE, help = "Save main p-values table as TSV [default %default]"),
 	make_option(c("--seed"), type = "integer", default = 1, help = "Random seed for any stochastic steps [default %default]"),
 	make_option(c("--verbose"), type = "logical", default = TRUE, help = "Print log on screen [default %default]"),
-	make_option(c("--keep-matrices"), type = "logical", default = FALSE, help = "Keep yhat matrices in final output RDS (may be large) [default %default]")
+	make_option(c("--keep-matrices"), type = "logical", default = FALSE, help = "Keep yhat matrices in final output RDS (may be large) [default %default]"),
+	make_option(c("--report"), type = "logical", default = FALSE, help = "Render a single analysis report (HTML/PDF) after the run [default %default]"),
+	make_option(c("--report-format"), type = "character", default = "html", help = "Report format: html|pdf [default %default]"),
+	make_option(c("--report-file"), type = "character", default = "", help = "Report output path (default: <out>/<prefix>_report.<ext>)"),
+	make_option(c("--report-pthr"), type = "double", default = NA_real_, help = "Significance threshold for report summaries (default: 0.05/number_of_genes)"),
+	make_option(c("--report-topN"), type = "integer", default = 50, help = "Top N genes to show per method in report [default %default]"),
+	make_option(c("--report-title"), type = "character", default = "TACO CLI report", help = "Report title [default %default]"),
+	make_option(c("--report-open"), type = "logical", default = FALSE, help = "Try to open report after rendering (best-effort) [default %default]")
 )
 
 opt <- parse_args(OptionParser(option_list = option_list))
@@ -335,7 +342,8 @@ ses_twas <- cbind(1 / sqrt(n_gwas1), 1 / sqrt(n_gwas2))
 .taco_log(sprintf("Total genes G=%d. Total SNP reference p=%d.", G, p), file = log_file, verbose = opt$verbose)
 
 # Prepare null set and Omega0
-Omega0_alt <- Omega0_grex <- matrix(c(1e-12, 1e-20, 1e-20, 1e-12), 2, 2)
+Omega0_alt <- matrix(c(1e-12, 1e-20, 1e-20, 1e-12), 2, 2)
+Omega0_grex <- matrix(c(1e-12, 1e-20, 1e-20, 1e-12), 2, 2)
 idx_null <- which(ztwas1^2 < 10 & ztwas2^2 < 10)
 .taco_log(sprintf("Null subset size=%d", length(idx_null)), file = log_file, verbose = opt$verbose)
 
@@ -522,6 +530,87 @@ if (isTRUE(opt$`save-tsv`)) {
 	out_tsv <- file.path(opt$out, paste0(opt$prefix, "_pvalues.tsv"))
 	data.table::fwrite(df, out_tsv, sep = "\t")
 	.taco_log(sprintf("Saved p-values table: %s", out_tsv), file = log_file, verbose = opt$verbose)
+}
+
+# Optional: render an analysis report
+if (isTRUE(opt$report)) {
+	fmt <- tolower(trimws(opt$`report-format`))
+	if (!fmt %in% c("html", "pdf")) {
+		stop("Unsupported --report-format: ", opt$`report-format`, ". Use html or pdf.")
+	}
+	ext <- if (fmt == "pdf") "pdf" else "html"
+	default_report <- file.path(opt$out, paste0(opt$prefix, "_report.", ext))
+	report_file <- if (nzchar(opt$`report-file`)) opt$`report-file` else default_report
+
+	.taco_log(sprintf("Rendering report (%s): %s", fmt, report_file), file = log_file, verbose = opt$verbose)
+
+	tpl <- system.file("scripts", "taco_report.Rmd", package = "taco")
+	if (!nzchar(tpl) || !file.exists(tpl)) {
+		# dev-mode fallback
+		args_file <- sub("^--file=", "", commandArgs(trailingOnly = FALSE)[grepl("^--file=", commandArgs(trailingOnly = FALSE))][1])
+		this_file <- tryCatch(normalizePath(args_file), error = function(e) "")
+		repo_root <- if (nzchar(this_file)) dirname(dirname(dirname(this_file))) else normalizePath(getwd())
+		tpl <- file.path(repo_root, "inst", "scripts", "taco_report.Rmd")
+	}
+	if (!nzchar(tpl) || !file.exists(tpl)) {
+		stop("Cannot locate report template taco_report.Rmd. Tried: ", tpl)
+	}
+
+	# Prepare params passed into Rmd
+	p_thr <- opt$`report-pthr`
+	if (is.na(p_thr)) {
+		p_thr <- 0.05 / max(1, length(gene_use))
+	}
+
+	# Render into same directory, then rename, to guarantee a single final file path.
+	if (!requireNamespace("rmarkdown", quietly = TRUE)) {
+		stop("Package 'rmarkdown' is required for --report. Please install it (it is in Suggests).")
+	}
+
+	out_dir <- dirname(report_file)
+	dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+
+	# Resolve to absolute paths so Rmd can find them regardless of where it runs
+	out_dir_abs <- normalizePath(out_dir)
+	results_rds_abs <- normalizePath(out_rds)
+	log_file_abs <- normalizePath(log_file)
+
+	params <- list(
+		results_rds = results_rds_abs,
+		log_file = log_file_abs,
+		method = opt$method,
+		pop1 = opt$pop1,
+		pop2 = opt$pop2,
+		report_title = opt$`report-title`,
+		p_thr = p_thr,
+		topN = opt$`report-topN`
+	)
+
+	# rmarkdown will create a *_files dir for HTML; we keep the main deliverable as a single file.
+	rendered <- tryCatch({
+		rmarkdown::render(
+			input = tpl,
+			output_format = if (fmt == "pdf") "pdf_document" else "html_document",
+			output_file = basename(report_file),
+			output_dir = out_dir,
+			intermediates_dir = out_dir,
+			knit_root_dir = out_dir_abs,
+			params = params,
+			quiet = !isTRUE(opt$verbose),
+			envir = new.env(parent = globalenv())
+		)
+	}, error = function(e) {
+		.taco_log(sprintf("Report rendering FAILED: %s", conditionMessage(e)), file = log_file_abs, verbose = opt$verbose)
+		NULL
+	})
+
+	if (!is.null(rendered)) {
+		.taco_log(sprintf("Report rendered: %s", rendered), file = log_file_abs, verbose = opt$verbose)
+
+		if (isTRUE(opt$`report-open`)) {
+			try(utils::browseURL(rendered), silent = TRUE)
+		}
+	}
 }
 
 .taco_log("TACO CLI finished.", file = log_file, verbose = opt$verbose)

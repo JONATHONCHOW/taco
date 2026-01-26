@@ -18,13 +18,12 @@ forks](https://img.shields.io/github/forks/JONATHONCHOW/taco)
 
 ## Introduction
 
-TACO (**T**ranscriptome-wide **A**nalysis leveraging **CO**-regulation
-across Populations) is a statistical framework for multi-population
-transcriptome-wide association studies (TWASs). It integrates GWAS
-summary statistics and eQTL weights from multiple populations to boost
-statistical power for under-represented populations while controlling
-for false positives arising from polygenic pleiotropy. This vignette
-provides a quick start guide for running TACO.
+TACO (**T**rans-**A**ncestry gene **CO**-regulation) is a statistical
+framework for multi-population transcriptome-wide association studies
+(TWASs). It integrates GWAS summary statistics and eQTL weights from
+multiple populations to boost statistical power for under-represented
+populations while controlling for false positives arising from polygenic
+pleiotropy.
 
 TACO employs a novel statistical model with several unique features:
 
@@ -62,14 +61,6 @@ devtools::install_github("JONATHONCHOW/taco")
 ## Command line interface (CLI)
 
 After installing the package, an executable called `taco` is installed.
-
-It implements the same three steps as the vignette:
-
-1.  compute per-chromosome LD / TWAS inputs,
-2.  estimate covariance components (marginal or joint; with jackknife
-    SE),
-3.  run TACO GMM and output p-values.
-
 For usage:
 
 ``` bash
@@ -101,11 +92,18 @@ taco --help
 | `-o`, `--out`     | Output directory \[default: `taco_cli_out`\]                                           |
 | `--prefix`        | Output prefix \[default: `taco`\]                                                      |
 | `--log`           | Log file path (default: `<out>/<prefix>.log`)                                          |
-| `--save-per-chr`  | Save each chr’s taco\_ld output to `<out>/per_chr` \[default: `TRUE`\]                 |
+| `--save-per-chr`  | Save each chr’s taco\_ld output to `<out>/<prefix>_perchr` \[default: `TRUE`\]         |
 | `--save-tsv`      | Save main p-values table as TSV \[default: `TRUE`\]                                    |
 | `--seed`          | Random seed for any stochastic steps \[default: `1`\]                                  |
 | `--verbose`       | Print log on screen \[default: `TRUE`\]                                                |
 | `--keep-matrices` | Keep yhat matrices in final output RDS (may be large) \[default: `FALSE`\]             |
+| `--report`        | Render a single analysis report (HTML/PDF) after the run \[default: `FALSE`\]          |
+| `--report-format` | Report format: `html`\|`pdf` \[default: `html`\]                                       |
+| `--report-file`   | Report output path (default: `<out>/<prefix>_report.<ext>`)                            |
+| `--report-pthr`   | Significance threshold used in report summaries (default: `0.05/number_of_genes`)      |
+| `--report-topN`   | Top N genes to show per method in report \[default: `50`\]                             |
+| `--report-title`  | Report title \[default: `TACO CLI report`\]                                            |
+| `--report-open`   | Try to open report after rendering (best-effort) \[default: `FALSE`\]                  |
 | `-h`, `--help`    | Show this help message and exit                                                        |
 
 If you get `command not found`, it usually means the installed
@@ -126,13 +124,11 @@ ln -sf "$(Rscript -e 'cat(system.file("exec","taco", package="taco"))')" "$CONDA
 chmod +x "$CONDA_PREFIX/bin/taco"
 ```
 
-See `vignettes/taco.Rmd` (“CLI” section) for a full example.
-
 ## Tutorials and reproducibility
 
 The tutorials for using taco and codes for reproducing the simulation
 and real data analysis results presented in our paper are available on
-the tutorial website.
+`analysis/` and the tutorial website.
 
 -   [Quick start for
     TACO](https://jonathonchow.github.io/taco/articles/taco.html)

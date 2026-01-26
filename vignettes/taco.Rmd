@@ -16,7 +16,7 @@ knitr::opts_chunk$set(
 
 # Introduction
 
-TACO (Transcriptome-wide Analysis leveraging CO-regulation across Populations) is a statistical framework for multi-population transcriptome-wide association studies (TWASs). It integrates GWAS summary statistics and eQTL weights from multiple populations to boost statistical power for under-represented populations while controlling for false positives arising from polygenic pleiotropy. This vignette provides a quick start guide for running TACO.
+TACO is a statistical framework for multi-population transcriptome-wide association studies (TWASs) leveraging trans-ancestry gene co-regulation patterns. It integrates GWAS summary statistics and eQTL weights from multiple populations to boost statistical power for under-represented populations while controlling for false positives arising from polygenic pleiotropy. This vignette provides a quick start guide for running TACO.
 
 ## Installation
 
@@ -60,7 +60,7 @@ ln -sf "$(Rscript -e 'cat(system.file("exec","taco", package="taco"))')" "$CONDA
 chmod +x "$CONDA_PREFIX/bin/taco"
 ```
 
-In the following sections, we demonstrate TACO analysis using R functions and CLI, respectively.
+In the following sections, we demonstrate TACO analysis using R functions and CLI, respectively. We highly recommend users to use CLI for **faster** and more convenient analysis.
 
 # Data Preparation
 
@@ -526,6 +526,127 @@ ptwas1 <- 2 * pnorm(abs(ztwas1), lower.tail = F)
 ptwas2 <- 2 * pnorm(abs(ztwas2), lower.tail = F)
 ```
 
+## Step 4: Visualization
+
+### Basic Statistics
+
+We can inspect the estimated matrices and the number of significant genes identified.
+
+```{r stats_var}
+# Estimated Matrices
+matrix_stats <- data.frame(
+  Matrix = c("Omegahat_grex", "Omegahat_alt", "Sigmahat"),
+  EUR_Var = c(Omegahat_grex[2, 2], Omegahat_alt[2, 2], Sigmahat[2, 2]),
+  AFR_Var = c(Omegahat_grex[1, 1], Omegahat_alt[1, 1], Sigmahat[1, 1]),
+  Covariance = c(Omegahat_grex[1, 2], Omegahat_alt[1, 2], Sigmahat[1, 2])
+)
+knitr::kable(matrix_stats, caption = "Estimated Parameter Matrices")
+```
+
+```{r stats_corr}
+# Correlation of Omegahat_grex
+om_grex_corr <- abs(Omegahat_grex[1, 2]) / sqrt(Omegahat_grex[1, 1] * Omegahat_grex[2, 2])
+print(paste0("Correlation of GReX = ", round(om_grex_corr, 4)))
+```
+
+```{r stats_sig}
+# Significance Counts (Bonferroni threshold)
+threshold <- 0.05 / G
+sig_counts <- data.frame(
+  Method = c("TACO", "TACO (rho_alpha = 0)", "TACO (Omega_gamma = 0)", "TWAS"),
+  Significant_Genes = c(
+    length(which(out_gmm$p[, 1] <= threshold)),
+    length(which(out_grex0$p[, 1] <= threshold)),
+    length(which(out_alt0$p[, 1] <= threshold)),
+    length(which(ptwas1 <= threshold))
+  )
+)
+knitr::kable(sig_counts, caption = "Significant Genes (Bonferroni Threshold)")
+```
+
+Then, we prepare the data for plotting.
+
+```{r prepare_viz}
+data <- list(
+  taco = out_gmm$p[, 1],
+  grex0 = out_grex0$p[, 1],
+  alt0 = out_alt0$p[, 1],
+  twas = ptwas1,
+  gene_use = gene_use
+)
+```
+
+### QQ Plot
+
+We visualize the $p$-value distribution using `plot_qq` to compare TACO, TACO ($\rho_{\alpha}$ = 0), TACO ($\boldsymbol{\Omega}_{\gamma}$ = 0), and TWAS.
+
+```{r qqplot}
+pslist <- list(
+  data$taco[is.finite(data$taco)],
+  data$grex0[is.finite(data$grex0)],
+  data$alt0[is.finite(data$alt0)],
+  data$twas[is.finite(data$twas)]
+)
+fig <- plot_qq(
+  ps_list = pslist,
+  methods = c(
+    "TACO",
+    expression("TACO (" * rho[alpha] * " = 0)"),
+    expression("TACO (" * Omega[gamma] * " = 0)"),
+    "TWAS"
+  ),
+  plot_colors = c("#FF7F00", "#377EB8", "#F781BF", "#4DAF4A")
+)
+print(fig)
+```
+
+### Scatter Plot
+
+Visualize the comparison between TACO and TACO ($\rho_{\alpha}$ = 0) using `plot_scat`.
+
+```{r scatplot}
+idx <- match(data$gene_use, genemap$gene_id)
+gene_names <- genemap$gene_name[idx]
+
+keep <- !is.na(gene_names)
+gene_names <- gene_names[keep]
+ps1 <- data$taco[keep]
+ps2 <- data$grex0[keep]
+
+fig <- plot_scat(
+  ps1 = ps1,
+  ps2 = ps2,
+  gene = gene_names,
+  methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"))
+)
+print(fig)
+```
+
+### Manhattan Plot
+
+Finally, we visualize the results using a Manhattan plot to compare TACO and TACO ($\rho_{\alpha}$ = 0) using `plot_mh`.
+
+```{r manhattan}
+idx <- match(data$gene_use, genemap$gene_id)
+genelist <- data.frame(
+  chr = genemap$chr[idx],
+  pos38 = genemap$start[idx],
+  gene = genemap$gene_name[idx]
+)
+keep <- complete.cases(genelist)
+genelist <- genelist[keep, ]
+ps1 <- data$taco[keep]
+ps2 <- data$grex0[keep]
+
+fig <- plot_mh(
+  ps1 = ps1,
+  ps2 = ps2,
+  gene_list = genelist,
+  methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"))
+)
+print(fig)
+```
+
 # Running TACO via CLI
 
 This section mirrors the three-step workflow above, but runs end-to-end.
@@ -578,6 +699,8 @@ CMD=(
   --save-tsv TRUE
   --verbose TRUE
   --keep-matrices FALSE
+  --report TRUE
+  --report-format html
 )
 
 "${CMD[@]}"
@@ -637,7 +760,27 @@ The CLI creates an output directory `--out` containing:
 * `<prefix>.log`: run log (start/end time + per-chr progress + parameter estimates).
 * `<prefix>_results.rds`: a single RDS containing inputs + results.
 * `<prefix>_pvalues.tsv`: tab-separated p-value table.
-* `per_chr/`: per-chromosome intermediate RDS output (optional).
+* `<prefix>_perchr/`: per-chromosome intermediate RDS output (optional).
+
+## Results report
+
+For a lightweight, self-contained summary, you can ask the CLI to render a
+single report after the run completes:
+
+* `--report TRUE`
+* `--report-format html` (default) or `--report-format pdf`
+
+By default, the report is saved to:
+
+* `<out>/<prefix>_report.html` (HTML)
+* `<out>/<prefix>_report.pdf` (PDF)
+
+The report includes:
+
+* summary tables (basic counts + significance counts for four methods: TACO / TACO ($\rho_{\alpha}=0$) / TACO ($\Omega_{\gamma}=0$) / TWAS),
+* parameter estimates (after constraints) for marginal and/or joint estimation,
+* significant gene lists for the four methods,
+* figures: for each requested run (marginal and/or joint), a QQ plot, a TACO-vs-$\rho_{\alpha}=0$ scatter plot, and a Miami/Manhattan-style plot.
 
 ## Show all options
 
@@ -670,130 +813,16 @@ taco --help
 | `-o`, `--out` | Output directory [default: `taco_cli_out`] |
 | `--prefix` | Output prefix [default: `taco`] |
 | `--log` | Log file path (default: `<out>/<prefix>.log`) |
-| `--save-per-chr` | Save each chr's taco_ld output to `<out>/per_chr` [default: `TRUE`] |
+| `--save-per-chr` | Save each chr's taco_ld output to `<out>/<prefix>_perchr` [default: `TRUE`] |
 | `--save-tsv` | Save main p-values table as TSV [default: `TRUE`] |
 | `--seed` | Random seed for any stochastic steps [default: `1`] |
 | `--verbose` | Print log on screen [default: `TRUE`] |
 | `--keep-matrices` | Keep yhat matrices in final output RDS (may be large) [default: `FALSE`] |
+| `--report` | Render a single analysis report (HTML/PDF) after the run [default: `FALSE`] |
+| `--report-format` | Report format: `html`\|`pdf` [default: `html`] |
+| `--report-file` | Report output path (default: `<out>/<prefix>_report.<ext>`) |
+| `--report-pthr` | Significance threshold used in report summaries (default: `0.05/number_of_genes`) |
+| `--report-topN` | Top N genes to show per method in report [default: `50`] |
+| `--report-title` | Report title [default: `TACO CLI report`] |
+| `--report-open` | Try to open report after rendering (best-effort) [default: `FALSE`] |
 | `-h`, `--help` | Show this help message and exit |
-
-# Results
-
-## Basic Statistics
-
-We can inspect the estimated matrices and the number of significant genes identified.
-
-```{r stats_var}
-# Estimated Matrices
-matrix_stats <- data.frame(
-  Matrix = c("Omegahat_grex", "Omegahat_alt", "Sigmahat"),
-  EUR_Var = c(Omegahat_grex[2, 2], Omegahat_alt[2, 2], Sigmahat[2, 2]),
-  AFR_Var = c(Omegahat_grex[1, 1], Omegahat_alt[1, 1], Sigmahat[1, 1]),
-  Covariance = c(Omegahat_grex[1, 2], Omegahat_alt[1, 2], Sigmahat[1, 2])
-)
-knitr::kable(matrix_stats, caption = "Estimated Parameter Matrices")
-```
-
-```{r stats_corr}
-# Correlation of Omegahat_grex
-om_grex_corr <- abs(Omegahat_grex[1, 2]) / sqrt(Omegahat_grex[1, 1] * Omegahat_grex[2, 2])
-print(paste0("Correlation of GReX = ", round(om_grex_corr, 4)))
-```
-
-```{r stats_sig}
-# Significance Counts (Bonferroni threshold)
-threshold <- 0.05 / G
-sig_counts <- data.frame(
-  Method = c("TACO", "TACO (rho_alpha = 0)", "TACO (Omega_gamma = 0)", "TWAS"),
-  Significant_Genes = c(
-    length(which(out_gmm$p[, 1] <= threshold)),
-    length(which(out_grex0$p[, 1] <= threshold)),
-    length(which(out_alt0$p[, 1] <= threshold)),
-    length(which(ptwas1 <= threshold))
-  )
-)
-knitr::kable(sig_counts, caption = "Significant Genes (Bonferroni Threshold)")
-```
-
-Then, we prepare the data for visualization:
-
-```{r prepare_viz}
-data <- list(
-  taco = out_gmm$p[, 1],
-  grex0 = out_grex0$p[, 1],
-  alt0 = out_alt0$p[, 1],
-  twas = ptwas1,
-  gene_use = gene_use
-)
-```
-
-## QQ Plot
-
-We visualize the $p$-value distribution using `plot_qq` to compare TACO, TACO ($\rho_{\alpha}$ = 0), TACO ($\boldsymbol{\Omega}_{\gamma}$ = 0), and TWAS.
-
-```{r qqplot}
-pslist <- list(
-  data$taco[is.finite(data$taco)],
-  data$grex0[is.finite(data$grex0)],
-  data$alt0[is.finite(data$alt0)],
-  data$twas[is.finite(data$twas)]
-)
-fig <- plot_qq(
-  ps_list = pslist,
-  methods = c(
-    "TACO",
-    expression("TACO (" * rho[alpha] * " = 0)"),
-    expression("TACO (" * Omega[gamma] * " = 0)"),
-    "TWAS"
-  ),
-  plot_colors = c("#FF7F00", "#377EB8", "#F781BF", "#4DAF4A")
-)
-print(fig)
-```
-
-## Scatter Plot
-
-Visualize the comparison between TACO and TACO ($\rho_{\alpha}$ = 0) using `plot_scat`.
-
-```{r scatplot}
-idx <- match(data$gene_use, genemap$gene_id)
-gene_names <- genemap$gene_name[idx]
-
-keep <- !is.na(gene_names)
-gene_names <- gene_names[keep]
-ps1 <- data$taco[keep]
-ps2 <- data$grex0[keep]
-
-fig <- plot_scat(
-  ps1 = ps1,
-  ps2 = ps2,
-  gene = gene_names,
-  methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"))
-)
-print(fig)
-```
-
-## Manhattan Plot
-
-Finally, we visualize the results using a Manhattan plot to compare TACO and TACO ($\rho_{\alpha}$ = 0) using `plot_mh`.
-
-```{r manhattan}
-idx <- match(data$gene_use, genemap$gene_id)
-genelist <- data.frame(
-  chr = genemap$chr[idx],
-  pos38 = genemap$start[idx],
-  gene = genemap$gene_name[idx]
-)
-keep <- complete.cases(genelist)
-genelist <- genelist[keep, ]
-ps1 <- data$taco[keep]
-ps2 <- data$grex0[keep]
-
-fig <- plot_mh(
-  ps1 = ps1,
-  ps2 = ps2,
-  gene_list = genelist,
-  methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"))
-)
-print(fig)
-```

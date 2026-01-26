@@ -1,0 +1,423 @@
+---
+title: "TACO CLI report"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    theme: flatly
+    mathjax: "default"
+params:
+  results_rds: ""
+  log_file: ""
+  method: "marginal"
+  pop1: "AFR"
+  pop2: "EUR"
+  report_title: "TACO CLI report"
+  p_thr: 1e-6
+  topN: 50
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE
+)
+
+suppressPackageStartupMessages({
+  library(taco)
+  library(stats)
+  library(utils)
+})
+
+# Optional, but installed in Imports so should be there
+suppressPackageStartupMessages({
+  library(ggplot2)
+})
+
+suppressWarnings({
+  have_kableExtra <- requireNamespace("kableExtra", quietly = TRUE)
+})
+
+read_lines_safe <- function(path, n = 2000) {
+  if (!nzchar(path) || !file.exists(path)) return(character(0))
+  x <- tryCatch(readLines(path, warn = FALSE), error = function(e) character(0))
+  if (length(x) > n) x <- tail(x, n)
+  x
+}
+
+count_signif <- function(p, p_thr) {
+  if (is.null(p)) return(NA_integer_)
+  sum(is.finite(p) & (p <= p_thr), na.rm = TRUE)
+}
+
+format_datetime <- function(x) {
+  if (inherits(x, "POSIXt")) return(format(x, "%Y-%m-%d %H:%M:%S"))
+  as.character(x)
+}
+
+format_duration <- function(start, end) {
+  if (!inherits(start, "POSIXt") || !inherits(end, "POSIXt")) return(NA_character_)
+  sec <- as.numeric(difftime(end, start, units = "secs"))
+  if (!is.finite(sec)) return(NA_character_)
+  hh <- floor(sec / 3600)
+  mm <- floor((sec - 3600 * hh) / 60)
+  ss <- round(sec - 3600 * hh - 60 * mm)
+  sprintf("%02d:%02d:%02d", hh, mm, ss)
+}
+
+# Load results
+stopifnot(nzchar(params$results_rds))
+res <- readRDS(params$results_rds)
+
+method <- tolower(as.character(params$method))
+if (!method %in% c("marginal", "joint", "both")) {
+  # still render with what we have
+  method <- "both"
+}
+
+p_thr <- as.numeric(params$p_thr)
+if (!is.finite(p_thr) || p_thr <= 0) {
+  # Default: Bonferroni-style threshold based on number of genes tested
+  p_thr <- 0.05 / max(1, length(res$data$gene_use))
+}
+
+topN <- as.integer(params$topN)
+if (!is.finite(topN) || topN < 5) topN <- 50
+
+suppressWarnings(try(data("genemap"), silent = TRUE))
+
+rel_path <- function(path) {
+  if (!nzchar(path) || is.na(path)) return(NA_character_)
+  tryCatch({
+    # Relative path from current working directory
+    base::relativizePath(path, start = getwd())
+  }, error = function(e) {
+    # Fallback if relativizePath fails (older R / weird paths)
+    basename(path)
+  })
+}
+
+gene_use <- res$data$gene_use
+ztwas <- res$data$ztwas
+
+get_gene_names <- function() {
+  if (!exists("genemap", inherits = TRUE)) return(NULL)
+  gm <- get("genemap", inherits = TRUE)
+  idx <- match(gene_use, gm$gene_id)
+  out <- gm$gene_name[idx]
+  out
+}
+
+gene_names_all <- get_gene_names()
+if (is.null(gene_names_all)) {
+  gene_names_all <- gene_use
+}
+
+summarize_one <- function(tag, block, p_thr, topN) {
+  if (is.null(block)) return(NULL)
+  taco_p <- if (is.null(block)) NULL else block$out_gmm$p[, 1]
+  grex0_p <- if (is.null(block)) NULL else block$out_grex0$p[, 1]
+  alt0_p <- if (is.null(block)) NULL else block$out_alt0$p[, 1]
+  twas_p <- if (is.null(block)) NULL else block$ptwas1
+
+  data.frame(
+    method = tag,
+    n_gene = length(gene_use),
+    n_SNP = res$data$p,
+    p_thr = p_thr,
+    sig_taco = count_signif(taco_p, p_thr),
+    sig_grex0 = count_signif(grex0_p, p_thr),
+    sig_alt0 = count_signif(alt0_p, p_thr),
+    sig_twas = count_signif(twas_p, p_thr),
+    stringsAsFactors = FALSE
+  )
+}
+
+joint <- res$results$joint
+marg <- res$results$marginal
+
+want_joint <- method %in% c("joint", "both")
+want_marg <- method %in% c("marginal", "both")
+
+sum_tbl <- do.call(rbind, Filter(Negate(is.null), list(
+  if (want_marg) summarize_one("marginal", marg, p_thr, topN) else NULL,
+  if (want_joint) summarize_one("joint", joint, p_thr, topN) else NULL
+)))
+
+start_time <- NULL
+if (!is.null(res$meta$start_time)) start_time <- res$meta$start_time
+end_time <- Sys.time()
+```
+
+```{r helpers, include=FALSE}
+extract_after <- function(block) {
+  if (is.null(block) || is.null(block$constraints$after)) return(NULL)
+  block$constraints$after
+}
+
+rho_from_omega <- function(om) {
+  if (is.null(om)) return(NA_real_)
+  om <- as.matrix(om)
+  if (any(!is.finite(om))) return(NA_real_)
+  as.numeric(om[1, 2] / sqrt(om[1, 1] * om[2, 2]))
+}
+
+style_equal_cols <- function(kbl, ncol, method_col_width = "10%") {
+  if (!isTRUE(knitr::is_html_output()) || !isTRUE(have_kableExtra)) return(kbl)
+  other_w <- paste0(
+    round((100 - as.numeric(gsub("%", "", method_col_width))) / (ncol - 1), 6),
+    "%"
+  )
+  kbl <- kableExtra::kable_styling(kbl, full_width = TRUE, position = "right")
+  kbl <- kableExtra::column_spec(kbl, 1, width = method_col_width)
+  if (ncol > 1) {
+    for (j in 2:ncol) {
+      kbl <- kableExtra::column_spec(kbl, j, width = other_w)
+    }
+  }
+  kableExtra::row_spec(kbl, 0, extra_css = "white-space: normal;")
+}
+
+fmt_vec <- function(m, prefix) {
+  if (is.null(m)) return(NA_character_)
+  m <- round(as.matrix(m), 6)
+  if (!all(dim(m) == c(2, 2))) return(paste0(prefix, "=[", paste(m, collapse = ", "), "]"))
+  paste0(
+    prefix, "1=", m[1, 1], ", ",
+    prefix, "2=", m[2, 2], ", ",
+    prefix, "12=", m[1, 2]
+  )
+}
+```
+
+```{r meta}
+cat("- Results RDS: `", rel_path(params$results_rds), "`\n", sep = "")
+if (nzchar(params$log_file)) cat("- Log: `", rel_path(params$log_file), "`\n", sep = "")
+
+cat("- Method: `", params$method, "`\n", sep = "")
+cat("- Population: `", params$pop1, "` vs `", params$pop2, "`\n", sep = "")
+cat("- R version: `", paste(R.version$major, R.version$minor, sep = "."), "`\n", sep = "")
+if (!is.null(start_time)) cat("- Run start time: `", format_datetime(start_time), "`\n", sep = "")
+if (!is.null(start_time)) cat("- Duration: `", format_duration(start_time, end_time), "`\n", sep = "")
+```
+
+## Summary tables
+
+### Core summary
+
+```{r summary_table}
+# Render column headers with Greek letters in HTML (MathJax)
+colnames(sum_tbl) <- c(
+  "method",
+  "#(gene)",
+  "#(SNP)",
+  "p_thr",
+  "#(TACO)",
+  "#(TACO ($\\rho_{\\alpha}$ = 0))",
+  "#(TACO ($\\Omega_{\\gamma}$ = 0))",
+  "#(TWAS)"
+)
+
+k <- knitr::kable(sum_tbl, escape = FALSE)
+k <- style_equal_cols(k, ncol(sum_tbl), method_col_width = "10%")
+knitr::knit_print(k)
+```
+
+### Parameter estimation
+
+```{r params_tables}
+param_row <- function(tag, block) {
+  after <- extract_after(block)
+  if (is.null(after)) return(NULL)
+  data.frame(
+    method = tag,
+    `Omega[alpha]` = fmt_vec(after$Omegahat_grex, "alpha"),
+    `Omega[gamma]` = fmt_vec(after$Omegahat_alt, "gamma"),
+    `C` = fmt_vec(after$Sigmahat, "c"),
+    `rho[alpha]` = round(rho_from_omega(after$Omegahat_grex), 6),
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+}
+
+param_tbl <- do.call(rbind, Filter(Negate(is.null), list(
+  if (want_marg) param_row("marginal", marg) else NULL,
+  if (want_joint) param_row("joint", joint) else NULL
+)))
+
+# Render column headers with Greek letters in HTML (MathJax)
+colnames(param_tbl) <- c(
+  "method",
+  "$\\Omega_{\\alpha}$",
+  "$\\Omega_{\\gamma}$",
+  "C",
+  "$\\rho_{\\alpha}$"
+)
+
+k <- knitr::kable(param_tbl, escape = FALSE)
+k <- style_equal_cols(k, ncol(param_tbl), method_col_width = "10%")
+knitr::knit_print(k)
+```
+
+### Significant genes
+
+```{r sig_genes_tbl}
+get_pvec <- function(block, kind) {
+  if (is.null(block)) return(NULL)
+  if (kind == "taco") return(block$out_gmm$p[, 1])
+  if (kind == "grex0") return(block$out_grex0$p[, 1])
+  if (kind == "alt0") return(block$out_alt0$p[, 1])
+  if (kind == "twas") return(block$ptwas1)
+  NULL
+}
+
+get_sig_names <- function(block, kind) {
+  p <- get_pvec(block, kind)
+  if (is.null(p)) return(NA_character_)
+  idx <- which(is.finite(p) & p <= p_thr)
+  if (length(idx) == 0) return("")
+  # Use mapped gene names if available (fallback to IDs)
+  paste(unique(gene_names_all[idx]), collapse = ", ")
+}
+
+sig_row <- function(tag, block) {
+  if (is.null(block)) return(NULL)
+  data.frame(
+    method = tag,
+    `TACO` = get_sig_names(block, "taco"),
+    `TACO (rho[alpha] = 0)` = get_sig_names(block, "grex0"),
+    `TACO (Omega[gamma] = 0)` = get_sig_names(block, "alt0"),
+    `TWAS` = get_sig_names(block, "twas"),
+    stringsAsFactors = FALSE
+  )
+}
+
+sig_tbl <- do.call(rbind, Filter(Negate(is.null), list(
+  if (want_marg) sig_row("marginal", marg) else NULL,
+  if (want_joint) sig_row("joint", joint) else NULL
+)))
+
+# Render column headers with Greek letters in HTML (MathJax)
+colnames(sig_tbl) <- c(
+  "method",
+  "TACO",
+  "TACO ($\\rho_{\\alpha}$ = 0)",
+  "TACO ($\\Omega_{\\gamma}$ = 0)",
+  "TWAS"
+)
+
+k <- knitr::kable(sig_tbl, escape = FALSE)
+k <- style_equal_cols(k, ncol(sig_tbl), method_col_width = "10%")
+knitr::knit_print(k)
+```
+
+## Figures
+
+```{r figures_method_helper, include=FALSE}
+plot_three <- function(block, tag) {
+  if (is.null(block)) {
+    cat("(No results available for ", tag, ")\n", sep = "")
+    return(invisible(NULL))
+  }
+
+  if (!exists("genemap", inherits = TRUE)) {
+    stop("Dataset 'genemap' is required for scatter/manhattan plots but is not available in this R session.")
+  }
+  gm <- get("genemap", inherits = TRUE)
+
+  # QQ plot: TACO / grex0 / alt0 / TWAS
+  pslist <- list(
+    block$out_gmm$p[, 1],
+    block$out_grex0$p[, 1],
+    block$out_alt0$p[, 1],
+    block$ptwas1
+  )
+  pslist <- lapply(pslist, function(x) x[is.finite(x)])
+  fig1 <- plot_qq(
+    ps_list = pslist,
+    methods = c(
+      "TACO",
+      expression("TACO (" * rho[alpha] * " = 0)"),
+      expression("TACO (" * Omega[gamma] * " = 0)"),
+      "TWAS"
+    ),
+    plot_title = paste0("QQ plot (", tag, ")"),
+    p_thresh = p_thr
+  )
+
+  # Scatter: TACO vs rho_alpha=0
+  idx <- match(gene_use, gm$gene_id)
+  gene_names <- gm$gene_name[idx]
+  keep <- !is.na(gene_names)
+  gene_names <- gene_names[keep]
+  ps1 <- block$out_gmm$p[, 1][keep]
+  ps2 <- block$out_grex0$p[, 1][keep]
+  fig2 <- plot_scat(
+    ps1 = ps1,
+    ps2 = ps2,
+    gene = gene_names,
+    methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"))
+  )
+  fig2 <- fig2 + ggplot2::ggtitle(paste0("Scatter plot (", tag, ")"))
+
+  # Layout: QQ + Scatter side-by-side (1:1 each)
+  print(fig1 + fig2)
+
+  # Manhattan/Miami: TACO vs rho_alpha=0 (2:1 aspect)
+  idx2 <- match(gene_use, gm$gene_id)
+  genelist <- data.frame(
+    chr = gm$chr[idx2],
+    pos38 = gm$start[idx2],
+    gene = gm$gene_name[idx2]
+  )
+  keep2 <- complete.cases(genelist)
+  genelist <- genelist[keep2, ]
+  ps1m <- block$out_gmm$p[, 1][keep2]
+  ps2m <- block$out_grex0$p[, 1][keep2]
+  fig3 <- plot_mh(
+    ps1 = ps1m,
+    ps2 = ps2m,
+    gene_list = genelist,
+    methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)")),
+    p_thresh = p_thr,
+    plot_title = paste0("Miami plot (", tag, ")")
+  )
+  print(fig3)
+}
+```
+
+### Marginal
+
+```{r figures_marginal, fig.width=12, fig.height=6}
+if (want_marg) {
+  if (exists("genemap", inherits = TRUE)) {
+    plot_three(marg, "marginal")
+  } else {
+    cat("genemap not available; cannot render scatter/manhattan plots.\n")
+  }
+}
+```
+
+### Joint
+
+```{r figures_joint, fig.width=12, fig.height=6}
+if (want_joint) {
+  if (exists("genemap", inherits = TRUE)) {
+    plot_three(joint, "joint")
+  } else {
+    cat("genemap not available; cannot render scatter/manhattan plots.\n")
+  }
+}
+```
+
+## Log
+
+```{r log_excerpt}
+log_lines <- read_lines_safe(params$log_file, n = 400)
+if (length(log_lines)) {
+  cat(paste(log_lines, collapse = "\n"))
+} else {
+  cat("(no log file provided)\n")
+}
+```

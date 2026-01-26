@@ -17,3 +17,7 @@
 # taco 1.4.0
 
 * Fixed bugs of RcppParallel and CLI, and modified some statements of Quick Start.
+
+# taco 1.5.0
+
+* Added the output visual report of CLI.

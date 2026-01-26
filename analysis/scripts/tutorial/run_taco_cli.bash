@@ -43,6 +43,8 @@ CMD=(
   --save-tsv TRUE
   --verbose TRUE
   --keep-matrices FALSE
+  --report TRUE
+  --report-format html
 )
 
 "${CMD[@]}"
