@@ -39,7 +39,6 @@ Suggests:
     purrr,
     readr,
     stringr,
-    XMAP,
     gridExtra,
     cowplot
 VignetteBuilder: knitr

@@ -254,15 +254,16 @@ results from TACO ($\rho_{\alpha}=0$), TACO (meta-analyzed with BBJ), and TACO
 (meta-analyzed with UKBB).
 
 ```{r fig-f, fig.width=8, fig.height=8, warning=FALSE, message=FALSE}
-meta_ps <- unlist(lapply(result_list, function(x) x$pval_gmm_eas))
-gmm_ps <- unlist(lapply(result_list, function(x) x$pval_gmm_eur))
-grex0_ps <- unlist(lapply(result_list, function(x) x$pval_grex0_eur))
+pval_grex0_eur_all <- unlist(lapply(result_list, function(x) x$pval_grex0_eur))
+pval_gmm_eas_all <- unlist(lapply(result_list, function(x) x$pval_gmm_eas))
+pval_gmm_eur_all <- unlist(lapply(result_list, function(x) x$pval_gmm_eur))
 
 fig_F <- tacoAna5_plot_all_traits_qq_3methods(
-  ps1 = gmm_ps,
-  ps2 = grex0_ps,
-  ps3 = meta_ps,
-  methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"), "Meta")
+  ps1 = pval_grex0_eur_all,
+  ps2 = pval_gmm_eas_all,
+  ps3 = pval_gmm_eur_all,
+  plot_colors = c(aa = "#F781BF", bb = "#4DAF4A", cc = "#377EB8"),
+  methods = c(expression("TACO (" * rho[alpha] * " = 0, AFR)"), "TACO (AFR meta with EAS)", "TACO (AFR meta with EUR)")
 ) + ggplot2::theme(
   text = ggplot2::element_text(size = 20),
   axis.title = ggplot2::element_text(size = 20)
