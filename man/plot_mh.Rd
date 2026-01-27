@@ -40,7 +40,7 @@ Creates a Miami plot combining two Manhattan plots (top and bottom).
 The top plot usually represents one method (e.g., TACO) and the bottom another (e.g., TACO with rho=0).
 }
 \examples{
-data <- readRDS(system.file("extdata", "afr/afr_height_results.RDS", package = "taco"))
+data <- readRDS(system.file("extdata", "tutorial/output_taco_rfun_results.rds", package = "taco"))
 idx <- match(data$gene, genemap$gene_id)
 genelist <- data.frame(
   chr = genemap$chr[idx],

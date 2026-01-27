@@ -14,6 +14,231 @@ knitr::opts_chunk$set(
 )
 ```
 
-```{r setup}
+## Overview
+
+This vignette reproduces the cell-type-specific eQTL figures using pre-processed data shipped with the package (`inst/extdata/celltype`). The full data-generation and intermediate processing scripts are available in the repository under the `analysis/` folder. We directly use the helper functions defined in `inst/scripts/ana4_celltype_helpers.R` for plotting.
+
+The panels below correspond to the manuscript figure summarizing cell-type-level
+TWAS analysis results obtained by applying TACO to combine the BBJ and UKBB GWAS
+summary statistics, using single-cell eQTL data as reference data.
+
+```{r setup, warning=FALSE, message=FALSE}
 library(taco)
+
+data_path <- system.file("extdata", "celltype", "ana4_celltype_plot_data.rds", package = "taco")
+celltype_dat <- readRDS(data_path)
+sumlist <- celltype_dat$sumlist
+datapair <- celltype_dat$datapair
+genepair <- celltype_dat$genepair
+outgene <- celltype_dat$outgene
+detaillist <- celltype_dat$detaillist
+
+helper_path <- system.file("scripts", "ana4_celltype_helpers.R", package = "taco")
+source(helper_path)
+```
+
+# A. Significant gene counts across cell types
+
+Panel A shows the number of significant genes (under the Bonferroni threshold)
+identified for 10 traits across four cell-type-specific eQTL datasets. The
+dashed line denotes TACO ($\rho_{\alpha}=0$), and the solid line denotes TACO.
+
+```{r fig-a, fig.width=14, fig.height=8, warning=FALSE, message=FALSE}
+fig_A <- tacoAna4_bar_plot_concat_with_gaps(sumlist) +
+  ggplot2::theme(
+    legend.position = c(1, 0),
+    legend.justification = c(1, 0),
+    legend.direction = "horizontal",
+    legend.box.margin = ggplot2::margin(155, 0, 0, 0),
+    legend.title = ggplot2::element_blank(),
+    text = ggplot2::element_text(size = 20),
+    axis.title = ggplot2::element_text(size = 20),
+    axis.title.y = ggplot2::element_text()
+  )
+
+fig_A
+```
+
+# B. Cell-type patterns for selected blood traits (excluding HLA region)
+
+Panel B summarizes genes associated with Lym, Mono, Plt, and RBC across the four
+cell types (excluding the MHC/HLA region). Red indicates genes identified only
+by TACO, blue indicates genes identified only by TACO ($\rho_{\alpha}=0$), and
+yellow indicates genes identified by both methods.
+
+```{r fig-b, fig.width=6, fig.height=20, warning=FALSE, message=FALSE}
+dp0 <- datapair
+gp0 <- genepair
+
+traits_to_keep <- c("RBC", "Plt", "Mono", "Lym")
+idkeep <- which(dp0$trait %in% traits_to_keep)
+
+datapair_sub <- list(
+  trait = dp0$trait[idkeep],
+  eqtl = dp0$eqtl[idkeep],
+  grex0 = dp0$grex0[idkeep],
+  gmm = dp0$gmm[idkeep]
+)
+genepair_sub <- gp0 |>
+  dplyr::filter(trait %in% traits_to_keep)
+traits_A <- intersect(traits_to_keep, unique(genepair_sub$trait))
+
+p_gap_selected <- tacoAna4_plot_traits_long_gap(
+  datapair = datapair_sub,
+  genepair = genepair_sub,
+  outgene = outgene,
+  trait_order = traits_A,
+  gap = 3
+)
+
+fig_B <- p_gap_selected + ggplot2::theme(
+  legend.position = "bottom",
+  text = ggplot2::element_text(size = 20)
+)
+
+fig_B
+```
+
+# C. Cross-trait GReX correlation heatmap ($\rho_{\alpha}$)
+
+Panel C shows the estimated correlations of GReX effects for the 10 traits
+across the four cell types. Darker red shading indicates higher correlation,
+while white cells denote missing data.
+
+```{r fig-c, fig.width=6, fig.height=8, warning=FALSE, message=FALSE}
+fig_C <- tacoAna4_plot_heatmap_corr(sumlist)
+fig_C
+```
+
+# D. Overlaps of significant genes across cell types (UpSet plot)
+
+Panel D is an UpSet plot of significant genes for 10 traits across the four
+cell-type-specific eQTL datasets. Blue and red indicate TACO and TACO
+($\rho_{\alpha}=0$), respectively. The central panel shows the combinations of
+the four eQTL datasets, the upper panel shows the number of significant genes
+for each combination, and the right panel shows the marginal significant gene
+count for each eQTL dataset.
+
+```{r fig-d, fig.width=14, fig.height=8, warning=FALSE, message=FALSE}
+fig_D <- tacoAna4_plot_upset_counts(datapair)
+fig_D
+```
+
+# E. Mono/Lym across cell types at different thresholds
+
+Panel E summarizes results for the Mono and Lym traits across the four
+cell-type-specific eQTL datasets. The upper plots show the number of significant
+genes identified by TACO and TACO ($\rho_{\alpha}=0$) at different thresholds,
+with the black line indicating the Bonferroni threshold. The lower plots show
+the GReX correlations for the four cell-type-specific eQTL datasets.
+
+```{r fig-e, fig.width=14, fig.height=12, warning=FALSE, message=FALSE}
+dat <- data.frame(
+  CellType = factor(c("TcellCD8", "TcellCD4", "Bcell", "Monocytes"),
+    levels = c("Monocytes", "Bcell", "TcellCD4", "TcellCD8")
+  ),
+  Correlation = c(
+    sumlist$TcellCD8["Mono", "corrgrex"],
+    sumlist$TcellCD4["Mono", "corrgrex"],
+    sumlist$Bcell["Mono", "corrgrex"],
+    sumlist$Monocytes["Mono", "corrgrex"]
+  )
+)
+
+fig_E1 <- ggplot2::ggplot(dat, ggplot2::aes(x = CellType, y = Correlation)) +
+  ggplot2::geom_bar(
+    stat = "identity",
+    width = 0.75,
+    fill = grDevices::adjustcolor("#CD853F", alpha.f = 0.7),
+    color = "#CD853F"
+  ) +
+  ggplot2::theme_classic() +
+  ggplot2::labs(
+    title = "Mono: GReX correlation",
+    x = "Cell Type",
+    y = "Correlation of GReX"
+  )
+
+dat <- data.frame(
+  CellType = factor(c("TcellCD8", "TcellCD4", "Bcell", "Monocytes"),
+    levels = c("Monocytes", "Bcell", "TcellCD4", "TcellCD8")
+  ),
+  Correlation = c(
+    sumlist$TcellCD8["Lym", "corrgrex"],
+    sumlist$TcellCD4["Lym", "corrgrex"],
+    sumlist$Bcell["Lym", "corrgrex"],
+    sumlist$Monocytes["Lym", "corrgrex"]
+  )
+)
+
+fig_E2 <- ggplot2::ggplot(dat, ggplot2::aes(x = CellType, y = Correlation)) +
+  ggplot2::geom_bar(
+    stat = "identity",
+    width = 0.75,
+    fill = grDevices::adjustcolor("#CD853F", alpha.f = 0.7),
+    color = "#CD853F"
+  ) +
+  ggplot2::theme_classic() +
+  ggplot2::labs(
+    title = "Lym: GReX correlation",
+    x = "Cell Type",
+    y = "Correlation of GReX"
+  )
+
+fig_E3 <- tacoAna4_plot_threshold_bar(detaillist, "Mono") + ggplot2::theme(
+  text = ggplot2::element_text(size = 20),
+  axis.title = ggplot2::element_text(size = 20)
+)
+fig_E4 <- tacoAna4_plot_threshold_bar(detaillist, "Lym") + ggplot2::theme(
+  text = ggplot2::element_text(size = 20),
+  axis.title = ggplot2::element_text(size = 20)
+)
+
+fig_E1 <- fig_E1 +
+  ggplot2::labs(title = NULL, x = NULL, y = "GReX Correlation") +
+  ggplot2::aes(y = -Correlation) +
+  ggplot2::theme(
+    axis.title.x = ggplot2::element_blank(),
+    axis.text.x = ggplot2::element_blank(),
+    axis.ticks.x = ggplot2::element_blank(),
+    axis.line.x.top = ggplot2::element_line(),
+    axis.ticks.x.top = ggplot2::element_line(),
+    axis.text.x.top = ggplot2::element_blank(),
+    axis.title.x.top = ggplot2::element_blank(),
+    plot.margin = ggplot2::margin(t = -10, unit = "pt"),
+    text = ggplot2::element_text(size = 20),
+    axis.title = ggplot2::element_text(size = 20)
+  ) +
+  ggplot2::scale_x_discrete(position = "top") +
+  ggplot2::scale_y_continuous(
+    labels = function(x) abs(x),
+    name = "Correlation of GReX"
+  )
+
+fig_E2 <- fig_E2 +
+  ggplot2::labs(title = NULL, x = NULL, y = "GReX Correlation") +
+  ggplot2::aes(y = -Correlation) +
+  ggplot2::theme(
+    axis.title.x = ggplot2::element_blank(),
+    axis.text.x = ggplot2::element_blank(),
+    axis.ticks.x = ggplot2::element_blank(),
+    axis.line.x.top = ggplot2::element_line(),
+    axis.ticks.x.top = ggplot2::element_line(),
+    axis.text.x.top = ggplot2::element_blank(),
+    axis.title.x.top = ggplot2::element_blank(),
+    plot.margin = ggplot2::margin(t = -10, unit = "pt"),
+    text = ggplot2::element_text(size = 20),
+    axis.title = ggplot2::element_text(size = 20)
+  ) +
+  ggplot2::scale_x_discrete(position = "top") +
+  ggplot2::scale_y_continuous(
+    labels = function(x) abs(x),
+    name = "Correlation of GReX"
+  )
+
+left_col <- (fig_E3 / fig_E1) + patchwork::plot_layout(heights = c(2, 1))
+right_col <- (fig_E4 / fig_E2) + patchwork::plot_layout(heights = c(2, 1))
+fig_E <- left_col | right_col
+
+fig_E
 ```

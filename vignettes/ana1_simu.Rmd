@@ -14,6 +14,70 @@ knitr::opts_chunk$set(
 )
 ```
 
-```{r setup}
+# Overview
+
+This vignette reproduces the simulation figures using pre-processed data shipped
+with the package (`inst/extdata/simu`). The full data-generation and intermediate processing scripts are available in
+the repository under the `analysis/` folder. We directly use the helper functions
+defined in `inst/scripts/ana1_simu_helpers.R` for plotting.
+
+The simulation study compares eight approaches: **TACO**, standard **TWAS**, **Bacon**, **PrediXcan** with pleiotropy correction, **TWAS** with **LOG-TRAM** output, **TWAS** with **MAMA** output, **TACO** with $\rho_{\alpha}=0$, and **TACO** with $\boldsymbol{\Omega}_\gamma=0$, across different genetic architectures. Panels A–D below correspond to the four parts of the figure caption in the manuscript.
+
+```{r setup, warning=FALSE, message=FALSE}
 library(taco)
+
+data_path <- system.file("extdata", "simu", "ana1_simu_plot_data.rds", package = "taco")
+simu_data <- readRDS(data_path)
+
+helpers_path <- system.file("scripts", "ana1_simu_helpers.R", package = "taco")
+source(helpers_path)
+
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(ggplot2)
+  library(pROC)
+})
+```
+
+# A. Type I error
+
+Under the null scenario (GReX variance component $=0$), we evaluate type I error rates for the target population across TACO and seven alternative approaches, including TACO ($\rho_{\alpha}=0$), TACO ($\boldsymbol{\Omega}_\gamma=0$), TWAS, Bacon, PrediXcan, LOG-TRAM, and MAMA, while varying the pleiotropy variance components. The red dashed line indicates the nominal $0.05$ threshold.
+
+```{r fig-a, fig.width=18, fig.height=8, warning=FALSE, message=FALSE}
+fig_A <- tacoAna1_plot_type1_error_by_pleiotropy(simu_data$resultnum)
+fig_A
+```
+
+# B. Statistical power
+
+Under the non-null scenario (GReX variance component $\neq 0$), we assess statistical power for the target population for three methods—TACO, TACO ($\rho_{\alpha}=0$), and PrediXcan—by varying the GReX correlation component (restricting to the methods that are well calibrated in Panel A).
+
+```{r fig-b, fig.width=8, fig.height=8, warning=FALSE, message=FALSE}
+fig_B <- tacoAna1_plot_power_by_grex_correlation(simu_data$resultnum)
+fig_B
+```
+
+# C. Partial ROC
+
+Under the non-null scenario, we present partial ROC curves (false positive rate range: 0–0.025) for TACO and seven alternative approaches, using a representative setting with GReX correlation $=0.8$.
+
+```{r fig-c, fig.width=8, fig.height=8, warning=FALSE, message=FALSE}
+fig_C <- tacoAna1_plot_causal_gene_roc_zoom(
+  df_pvals = simu_data$df_pvals_set31,
+  idx_true = simu_data$idx_true,
+  G_total = simu_data$G_total
+)
+fig_C
+```
+
+# D. Partial AUC
+
+Under the non-null scenario, we show partial AUC summaries (false positive rate range: 0–0.025; $\rho_{\alpha}=0.8$) for TACO and seven alternative approaches. Error bars in all four panels represent 50 replications.
+
+```{r fig-d, fig.width=8, fig.height=8, warning=FALSE, message=FALSE}
+fig_D <- tacoAna1_plot_causal_gene_auc_bar(
+  df_pvals = simu_data$df_pvals_set31,
+  idx_true = simu_data$idx_true
+)
+fig_D
 ```

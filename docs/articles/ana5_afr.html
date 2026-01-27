@@ -26,7 +26,7 @@
     
     <a class="navbar-brand me-2" href="../index.html">taco</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.0</small>
 
     
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,9 +87,238 @@
 
     
     
+<div class="section level2">
+<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+</h2>
+<p>This vignette reproduces the AFR figures using pre-processed data shipped with the package (<code>inst/extdata/afr</code>). The full data-generation and intermediate processing scripts are available in the repository under the <code>analysis/</code> folder. We directly use the helper functions defined in <code>inst/scripts/ana5_afr_helpers.R</code> for plotting.</p>
+<p>The panels below correspond to the manuscript figure summarizing analysis results obtained by applying TACO to combine the AFR and EUR/EAS GWAS summary statistics of the overlapped phenotypes.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/JONATHONCHOW/taco" class="external-link">taco</a></span><span class="op">)</span></span></code></pre></div>
-  </main>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/JONATHONCHOW/taco" class="external-link">taco</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">data_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata/afr/ana5_afr_plot_data.rds"</span>, package <span class="op">=</span> <span class="st">"taco"</span><span class="op">)</span></span>
+<span><span class="va">plot_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">data_path</span><span class="op">)</span></span>
+<span><span class="va">pheno_name</span> <span class="op">&lt;-</span> <span class="va">plot_data</span><span class="op">$</span><span class="va">pheno_name</span></span>
+<span><span class="va">pheno_type</span> <span class="op">&lt;-</span> <span class="va">plot_data</span><span class="op">$</span><span class="va">pheno_type</span></span>
+<span><span class="va">sum_dat</span> <span class="op">&lt;-</span> <span class="va">plot_data</span><span class="op">$</span><span class="va">sum_dat</span></span>
+<span><span class="va">afr_panukbb_dat</span> <span class="op">&lt;-</span> <span class="va">plot_data</span><span class="op">$</span><span class="va">afr_panukbb_dat</span></span>
+<span><span class="va">height</span> <span class="op">&lt;-</span> <span class="va">plot_data</span><span class="op">$</span><span class="va">height</span></span>
+<span><span class="va">result_list</span> <span class="op">&lt;-</span> <span class="va">plot_data</span><span class="op">$</span><span class="va">result_list</span></span>
+<span></span>
+<span><span class="va">helpers_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts/ana5_afr_helpers.R"</span>, package <span class="op">=</span> <span class="st">"taco"</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="va">helpers_path</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="a--number-of-significant-genes">A. Number of significant genes<a class="anchor" aria-label="anchor" href="#a--number-of-significant-genes"></a>
+</h2>
+<p>Panel A shows the number of significant genes (under the Bonferroni threshold) identified across trait categories. The dashed line denotes TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>), and the solid line denotes TACO.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fig_A</span> <span class="op">&lt;-</span> <span class="fu">tacoAna5_plot_gene_counts_by_trait_category</span><span class="op">(</span></span>
+<span>  dataset <span class="op">=</span> <span class="st">"afr_panukbb"</span>,</span>
+<span>  pheno_name_vec <span class="op">=</span> <span class="va">pheno_name</span>,</span>
+<span>  pheno_type_vec <span class="op">=</span> <span class="va">pheno_type</span>,</span>
+<span>  sum_dat <span class="op">=</span> <span class="va">sum_dat</span>,</span>
+<span>  dat_in <span class="op">=</span> <span class="va">afr_panukbb_dat</span></span>
+<span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>  legend.position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  legend.justification <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  legend.direction <span class="op">=</span> <span class="st">"horizontal"</span>,</span>
+<span>  legend.box.margin <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">margin</a></span><span class="op">(</span><span class="fl">205</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  legend.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>  axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_A</span></span></code></pre></div>
+<p><img src="ana5_afr_files/figure-html/fig-a-1.png" width="1344"></p>
+</div>
+<div class="section level2">
+<h2 id="b--qq-plot-for-height">B. QQ plot for height<a class="anchor" aria-label="anchor" href="#b--qq-plot-for-height"></a>
+</h2>
+<p>Panel B shows a quantile-quantile (QQ) plot of <span class="math inline">\(p\)</span> values for height GWAS in AFR, shown on the <span class="math inline">\(-\log_{10}(p)\)</span> scale. The black dashed line represents equality between theoretical and observed <span class="math inline">\(p\)</span> values, and the shaded grey area denotes the 95% confidence interval (CI). The four curves correspond to results from TACO, TACO with <span class="math inline">\(\rho_{\alpha}=0\)</span>, TACO with <span class="math inline">\(\boldsymbol{\Omega}_\gamma=0\)</span>, and TWAS.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">methods_height</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"1"</span>,</span>
+<span>  <span class="st">"2"</span>,</span>
+<span>  <span class="st">"3"</span>,</span>
+<span>  <span class="st">"4"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_B</span> <span class="op">&lt;-</span> <span class="fu">tacoAna5_plot_height_qq_4methods</span><span class="op">(</span></span>
+<span>  ps1 <span class="op">=</span> <span class="va">height</span><span class="op">$</span><span class="va">out_gmm</span><span class="op">$</span><span class="va">p</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
+<span>  ps2 <span class="op">=</span> <span class="va">height</span><span class="op">$</span><span class="va">out_gmm_grex0</span><span class="op">$</span><span class="va">p</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
+<span>  ps3 <span class="op">=</span> <span class="va">height</span><span class="op">$</span><span class="va">out_gmm_alt0</span><span class="op">$</span><span class="va">p</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
+<span>  ps4 <span class="op">=</span> <span class="va">height</span><span class="op">$</span><span class="va">ptwas1</span>,</span>
+<span>  methods <span class="op">=</span> <span class="va">methods_height</span>,</span>
+<span>  p_hline <span class="op">=</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">0.05</span> <span class="op">/</span> <span class="va">height</span><span class="op">$</span><span class="va">G</span><span class="op">)</span>,</span>
+<span>  plot_title <span class="op">=</span> <span class="st">"Height"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_B</span> <span class="op">&lt;-</span> <span class="va">fig_B</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span></span>
+<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#FF7F00"</span>, <span class="st">"#377EB8"</span>, <span class="st">"#F781BF"</span>, <span class="st">"#4DAF4A"</span><span class="op">)</span>,</span>
+<span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"TACO"</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="st">"TACO ("</span> <span class="op">*</span> <span class="va">rho</span><span class="op">[</span><span class="va">alpha</span><span class="op">]</span> <span class="op">*</span> <span class="st">" = 0)"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="st">"TACO ("</span> <span class="op">*</span> <span class="va">Omega</span><span class="op">[</span><span class="va">gamma</span><span class="op">]</span> <span class="op">*</span> <span class="st">" = 0)"</span><span class="op">)</span>,</span>
+<span>      <span class="st">"TWAS"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    name <span class="op">=</span> <span class="st">"Method"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>    text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>    axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_B</span></span></code></pre></div>
+<p><img src="ana5_afr_files/figure-html/fig-b-1.png" width="768"></p>
+</div>
+<div class="section level2">
+<h2 id="c--scatter-plot-for-height">C. Scatter plot for height<a class="anchor" aria-label="anchor" href="#c--scatter-plot-for-height"></a>
+</h2>
+<p>Panel C shows a scatter plot of <span class="math inline">\(-\log_{10}(p)\)</span> values for height GWAS in AFR, with the x-axis representing TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>) and the y-axis representing TACO. The black line denotes equal <span class="math inline">\(p\)</span> values, the red dashed line marks the Bonferroni threshold, and red triangles indicate newly discovered genes by TACO or TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>).</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fig_C</span> <span class="op">&lt;-</span> <span class="fu">tacoAna5_plot_scatter_neglog10p_gmm_vs_grex0</span><span class="op">(</span></span>
+<span>  ps1 <span class="op">=</span> <span class="va">height</span><span class="op">$</span><span class="va">gmm_twas</span><span class="op">$</span><span class="va">P</span>,</span>
+<span>  ps2 <span class="op">=</span> <span class="va">height</span><span class="op">$</span><span class="va">grex0_twas</span><span class="op">$</span><span class="va">P</span>,</span>
+<span>  gene <span class="op">=</span> <span class="va">height</span><span class="op">$</span><span class="va">gmm_twas</span><span class="op">$</span><span class="va">GENE</span>,</span>
+<span>  plot_title <span class="op">=</span> <span class="st">""</span></span>
+<span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>  text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>  axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_C</span></span></code></pre></div>
+<p><img src="ana5_afr_files/figure-html/fig-c-1.png" width="576"></p>
+</div>
+<div class="section level2">
+<h2 id="d--manhattan-plot-for-height">D. Manhattan plot for height<a class="anchor" aria-label="anchor" href="#d--manhattan-plot-for-height"></a>
+</h2>
+<p>Panel D shows Manhattan plots of <span class="math inline">\(-\log_{10}(p)\)</span> values for height GWAS in AFR, with the upper panel showing TACO results and the lower panel showing TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>). The x-axis represents the 22 chromosomes and the y-axis represents <span class="math inline">\(-\log_{10}(p)\)</span>. The red dashed line marks the Bonferroni significance threshold, and red triangles indicate newly discovered genes by TACO or TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>).</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p_top</span> <span class="op">&lt;-</span> <span class="fu">tacoAna5_plot_manhattan_top_gmm</span><span class="op">(</span><span class="va">height</span><span class="op">$</span><span class="va">gmm_twas</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>  text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>  axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">p_down</span> <span class="op">&lt;-</span> <span class="fu">tacoAna5_plot_manhattan_bottom_grex0</span><span class="op">(</span><span class="va">height</span><span class="op">$</span><span class="va">grex0_twas</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>  text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>  axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">ymax_gmm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">height</span><span class="op">$</span><span class="va">gmm_twas</span><span class="op">$</span><span class="va">P</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">ymax_grex0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">height</span><span class="op">$</span><span class="va">grex0_twas</span><span class="op">$</span><span class="va">P</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">ysum</span> <span class="op">&lt;-</span> <span class="va">ymax_gmm</span> <span class="op">+</span> <span class="va">ymax_grex0</span></span>
+<span></span>
+<span><span class="va">fig_D</span> <span class="op">&lt;-</span> <span class="va">p_top</span> <span class="op">/</span> <span class="va">p_down</span> <span class="op">+</span> <span class="fu">patchwork</span><span class="fu">::</span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>heights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ymax_gmm</span>, <span class="va">ymax_grex0</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fig_D</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ana5_afr_files/figure-html/fig-d-1.png" width="1152"></p>
+</div>
+<div class="section level2">
+<h2 id="e--number-of-significant-genes-for-the-meta-analysis-traits">E. Number of significant genes for the meta-analysis traits<a class="anchor" aria-label="anchor" href="#e--number-of-significant-genes-for-the-meta-analysis-traits"></a>
+</h2>
+<p>Panel E shows the number of significant genes for the meta-analysis traits using three approaches: TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>), TACO (meta-analyzed with BBJ), and TACO (meta-analyzed with UKBB).</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">df_total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">result_list</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">tr</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    trait <span class="op">=</span> <span class="va">tr</span>,</span>
+<span>    category <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"num_grex0_eur"</span>, <span class="st">"num_gmm_eas"</span>, <span class="st">"num_gmm_eur"</span><span class="op">)</span>,</span>
+<span>    value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="va">result_list</span><span class="op">[[</span><span class="va">tr</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">num_grex0_eur</span>,</span>
+<span>      <span class="va">result_list</span><span class="op">[[</span><span class="va">tr</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">num_gmm_eas</span>,</span>
+<span>      <span class="va">result_list</span><span class="op">[[</span><span class="va">tr</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">num_gmm_eur</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">df_bonf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">result_list</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">tr</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    trait <span class="op">=</span> <span class="va">tr</span>,</span>
+<span>    category <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"num_grex0_eur"</span>, <span class="st">"num_gmm_eas"</span>, <span class="st">"num_gmm_eur"</span><span class="op">)</span>,</span>
+<span>    value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="va">result_list</span><span class="op">[[</span><span class="va">tr</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">num_grex0_eur_bonf</span>,</span>
+<span>      <span class="va">result_list</span><span class="op">[[</span><span class="va">tr</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">num_gmm_eas_bonf</span>,</span>
+<span>      <span class="va">result_list</span><span class="op">[[</span><span class="va">tr</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">num_gmm_eur_bonf</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">method_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"num_grex0_eur"</span>, <span class="st">"num_gmm_eas"</span>, <span class="st">"num_gmm_eur"</span><span class="op">)</span></span>
+<span><span class="va">method_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  num_grex0_eur <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="st">"TACO ("</span> <span class="op">*</span> <span class="va">rho</span><span class="op">[</span><span class="va">alpha</span><span class="op">]</span> <span class="op">*</span> <span class="st">" = 0, AFR)"</span><span class="op">)</span>,</span>
+<span>  num_gmm_eas <span class="op">=</span> <span class="st">"TACO (AFR meta with EAS)"</span>,</span>
+<span>  num_gmm_eur <span class="op">=</span> <span class="st">"TACO (AFR meta with EUR)"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">border_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#F781BF"</span>, <span class="st">"#4DAF4A"</span>, <span class="st">"#377EB8"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">border_cols</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">method_levels</span></span>
+<span><span class="va">fill_cols</span> <span class="op">&lt;-</span> <span class="va">border_cols</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">fill_cols</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">method_levels</span></span>
+<span></span>
+<span><span class="va">trait_order</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">result_list</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">$</span><span class="va">num_gmm_eur</span><span class="op">)</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">df_total</span><span class="op">$</span><span class="va">sig_type</span> <span class="op">&lt;-</span> <span class="st">"Bonf. * 100"</span></span>
+<span><span class="va">df_bonf</span><span class="op">$</span><span class="va">sig_type</span> <span class="op">&lt;-</span> <span class="st">"Bonf."</span></span>
+<span></span>
+<span><span class="va">fig_E</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span></span>
+<span>    data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">df_total</span>,</span>
+<span>      trait <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">trait</span>, levels <span class="op">=</span> <span class="va">trait_order</span><span class="op">)</span>,</span>
+<span>      category <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">category</span>, levels <span class="op">=</span> <span class="va">method_levels</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">trait</span>, y <span class="op">=</span> <span class="va">value</span>, fill <span class="op">=</span> <span class="va">category</span>, alpha <span class="op">=</span> <span class="va">sig_type</span><span class="op">)</span>,</span>
+<span>    position <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/position_dodge.html" class="external-link">position_dodge</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">0.8</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span></span>
+<span>    data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">df_bonf</span>,</span>
+<span>      trait <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">trait</span>, levels <span class="op">=</span> <span class="va">trait_order</span><span class="op">)</span>,</span>
+<span>      category <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">category</span>, levels <span class="op">=</span> <span class="va">method_levels</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">trait</span>, y <span class="op">=</span> <span class="va">value</span>, fill <span class="op">=</span> <span class="va">category</span>, alpha <span class="op">=</span> <span class="va">sig_type</span><span class="op">)</span>,</span>
+<span>    position <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/position_dodge.html" class="external-link">position_dodge</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">0.8</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_classic</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Number of significant genes across thresholds"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Method"</span>, values <span class="op">=</span> <span class="va">fill_cols</span>, labels <span class="op">=</span> <span class="va">method_labels</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_alpha_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bonf."</span> <span class="op">=</span> <span class="fl">0.75</span>, <span class="st">"Bonf. * 100"</span> <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Threshold"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>    axis.text.x <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">45</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    legend.position <span class="op">=</span> <span class="st">"bottom"</span>,</span>
+<span>    legend.direction <span class="op">=</span> <span class="st">"horizontal"</span>,</span>
+<span>    legend.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>    axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_E</span></span></code></pre></div>
+<p><img src="ana5_afr_files/figure-html/fig-e-1.png" width="1344"></p>
+</div>
+<div class="section level2">
+<h2 id="f--qq-plots-for-the-meta-analysis-traits">F. QQ plots for the meta-analysis traits<a class="anchor" aria-label="anchor" href="#f--qq-plots-for-the-meta-analysis-traits"></a>
+</h2>
+<p>Panel F shows a quantile-quantile (QQ) plot of <span class="math inline">\(p\)</span> values for the meta-analysis traits, shown on the <span class="math inline">\(-\log_{10}(p)\)</span> scale. The black dashed line represents equality between theoretical and observed <span class="math inline">\(p\)</span> values, and the shaded grey area denotes the 95% confidence interval (CI). The three curves correspond to results from TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>), TACO (meta-analyzed with BBJ), and TACO (meta-analyzed with UKBB).</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">meta_ps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">result_list</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">$</span><span class="va">pval_gmm_eas</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">gmm_ps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">result_list</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">$</span><span class="va">pval_gmm_eur</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">grex0_ps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">result_list</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">$</span><span class="va">pval_grex0_eur</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_F</span> <span class="op">&lt;-</span> <span class="fu">tacoAna5_plot_all_traits_qq_3methods</span><span class="op">(</span></span>
+<span>  ps1 <span class="op">=</span> <span class="va">gmm_ps</span>,</span>
+<span>  ps2 <span class="op">=</span> <span class="va">grex0_ps</span>,</span>
+<span>  ps3 <span class="op">=</span> <span class="va">meta_ps</span>,</span>
+<span>  methods <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TACO"</span>, <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="st">"TACO ("</span> <span class="op">*</span> <span class="va">rho</span><span class="op">[</span><span class="va">alpha</span><span class="op">]</span> <span class="op">*</span> <span class="st">" = 0)"</span><span class="op">)</span>, <span class="st">"Meta"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>  text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>  axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_F</span></span></code></pre></div>
+<p><img src="ana5_afr_files/figure-html/fig-f-1.png" width="768"></p>
+</div>
+  </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 

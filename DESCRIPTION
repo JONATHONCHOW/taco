@@ -1,6 +1,6 @@
 Package: taco
 Title: Leveraging Trans-Ancestry Gene Co-Regulation for Transcriptome-Wide Association Studies
-Version: 1.5.0
+Version: 1.6.0
 Authors@R: c(
     person("Rijiang", "Zhou", email = "rzhouau@connect.ust.hk", role = c("aut", "ctb", "cre")),
     person("Mingxuan", "Cai", email = "mingxcai@cityu.edu.hk", role = c("aut", "ctb"))
@@ -29,12 +29,24 @@ Suggests:
     knitr,
     rmarkdown,
     kableExtra,
-    optparse
+    optparse,
+    pROC,
+    ggpmisc,
+    colorspace,
+    ggnewscale,
+    ggupset,
+    tidyr,
+    purrr,
+    readr,
+    stringr,
+    XMAP,
+    gridExtra,
+    cowplot
 VignetteBuilder: knitr
 URL: https://github.com/JONATHONCHOW/taco, https://jonathonchow.github.io/taco/
 BugReports: https://github.com/JONATHONCHOW/taco/issues
 Depends: 
-    R (>= 2.10)
+    R (>= 3.5.0)
 LazyData: true
 LinkingTo:
     Rcpp,

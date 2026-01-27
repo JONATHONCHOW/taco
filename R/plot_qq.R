@@ -19,7 +19,7 @@
 #' @return A ggplot object.
 #'
 #' @examples
-#' data <- readRDS(system.file("extdata", "afr/afr_height_results.RDS", package = "taco"))
+#' data <- readRDS(system.file("extdata", "tutorial/output_taco_rfun_results.rds", package = "taco"))
 #' pslist <- list(
 #'   data$taco[is.finite(data$taco)],
 #'   data$grex0[is.finite(data$grex0)],

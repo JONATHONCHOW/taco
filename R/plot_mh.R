@@ -17,7 +17,7 @@
 #'
 #' @return A ggplot object (patchwork).
 #' @examples
-#' data <- readRDS(system.file("extdata", "afr/afr_height_results.RDS", package = "taco"))
+#' data <- readRDS(system.file("extdata", "tutorial/output_taco_rfun_results.rds", package = "taco"))
 #' idx <- match(data$gene, genemap$gene_id)
 #' genelist <- data.frame(
 #'   chr = genemap$chr[idx],

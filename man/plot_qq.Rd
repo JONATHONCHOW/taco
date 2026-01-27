@@ -44,7 +44,7 @@ Generates a QQ-plot for one or multiple sets of p-values using ggplot2.
 It compares the theoretical p-values (uniform distribution) against the observed p-values.
 }
 \examples{
-data <- readRDS(system.file("extdata", "afr/afr_height_results.RDS", package = "taco"))
+data <- readRDS(system.file("extdata", "tutorial/output_taco_rfun_results.rds", package = "taco"))
 pslist <- list(
   data$taco[is.finite(data$taco)],
   data$grex0[is.finite(data$grex0)],

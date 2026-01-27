@@ -26,7 +26,7 @@
     
     <a class="navbar-brand me-2" href="../index.html">taco</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.0</small>
 
     
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,9 +87,78 @@
 
     
     
+<div class="section level2">
+<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+</h2>
+<p>This vignette reproduces the BBJ figures using pre-processed data shipped with the package (<code>inst/extdata/bbj</code>). The full data-generation and intermediate processing scripts are available in the repository under the <code>analysis/</code> folder. We directly use the helper functions defined in <code>inst/scripts/ana2_bbj_helpers.R</code> for plotting.</p>
+<p>The panels below correspond to the manuscript figure showing analysis results obtained by applying TACO to combine the BBJ and UKBB GWAS summary statistics of 29 phenotypes.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/JONATHONCHOW/taco" class="external-link">taco</a></span><span class="op">)</span></span></code></pre></div>
-  </main>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/JONATHONCHOW/taco" class="external-link">taco</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">data_path</span> <span class="op">&lt;-</span> <span class="fu">base</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"bbj"</span>, <span class="st">"ana2_bbj_plot_data.rds"</span>, package <span class="op">=</span> <span class="st">"taco"</span><span class="op">)</span></span>
+<span><span class="va">data_path</span> <span class="op">&lt;-</span> <span class="st">"/home/rzhouau/Projects/taco/inst/extdata/bbj/ana2_bbj_plot_data.rds"</span></span>
+<span><span class="va">bbj_plot_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">data_path</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">helpers_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, <span class="st">"ana2_bbj_helpers.R"</span>, package <span class="op">=</span> <span class="st">"taco"</span><span class="op">)</span></span>
+<span><span class="va">helpers_path</span> <span class="op">&lt;-</span> <span class="st">"/home/rzhouau/Projects/taco/inst/scripts/ana2_bbj_helpers.R"</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="va">helpers_path</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="a--scatter-plot-for-29-traits">A. Scatter plot for 29 traits<a class="anchor" aria-label="anchor" href="#a--scatter-plot-for-29-traits"></a>
+</h2>
+<p>Panel A shows a scatter plot of <span class="math inline">\(-\log_{10}(p)\)</span> values for all genes across the 29 traits, with the x-axis representing TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>) and the y-axis representing TACO. The black line denotes equal <span class="math inline">\(p\)</span> values. The red dashed line marks the Bonferroni threshold. Red triangles indicate newly identified genes by TACO compared to TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>).</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fig_A</span> <span class="op">&lt;-</span> <span class="fu">tacoAna2_bbj_plot_gene_pvalue_scatter</span><span class="op">(</span><span class="va">bbj_plot_data</span><span class="op">)</span></span>
+<span><span class="va">fig_A</span></span></code></pre></div>
+<p><img src="ana2_bbj_files/figure-html/fig-a-1.png" width="576"></p>
+</div>
+<div class="section level2">
+<h2 id="b--manhattan-plot-for-29-traits">B. Manhattan plot for 29 traits<a class="anchor" aria-label="anchor" href="#b--manhattan-plot-for-29-traits"></a>
+</h2>
+<p>Panel B shows Manhattan plots of <span class="math inline">\(-\log_{10}(p)\)</span> values for all genes across the 29 traits. The upper panel shows TACO results and the lower panel shows TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>). The x-axis represents the 22 chromosomes. The red dashed line marks the Bonferroni significance threshold. Red triangles indicate newly identified genes by TACO compared to TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>).</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fig_B</span> <span class="op">&lt;-</span> <span class="fu">tacoAna2_bbj_plot_manhattan_compare_gmm_vs_grex0</span><span class="op">(</span><span class="va">bbj_plot_data</span><span class="op">)</span></span>
+<span><span class="va">fig_B</span></span></code></pre></div>
+<p><img src="ana2_bbj_files/figure-html/fig-b-1.png" width="1536"></p>
+</div>
+<div class="section level2">
+<h2 id="c--estimated-cross-population-grex-correlation-across-traits">C. Estimated cross-population GReX correlation across traits<a class="anchor" aria-label="anchor" href="#c--estimated-cross-population-grex-correlation-across-traits"></a>
+</h2>
+<p>Panel C summarizes the estimated cross-population GReX correlation for the 29 traits, grouped into four trait categories.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fig_C</span> <span class="op">&lt;-</span> <span class="fu">tacoAna2_bbj_plot_grex_correlation_by_trait</span><span class="op">(</span><span class="va">bbj_plot_data</span><span class="op">)</span></span>
+<span><span class="va">fig_C</span></span></code></pre></div>
+<p><img src="ana2_bbj_files/figure-html/fig-c-1.png" width="1344"></p>
+</div>
+<div class="section level2">
+<h2 id="d--effective-sample-sizes">D. Effective sample sizes<a class="anchor" aria-label="anchor" href="#d--effective-sample-sizes"></a>
+</h2>
+<p>Panel D shows a scatter plot of the effective sample sizes for the 29 traits, with the x-axis representing TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>) and the y-axis representing TACO. The black line indicates equal effective sample sizes.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fig_D</span> <span class="op">&lt;-</span> <span class="fu">tacoAna2_bbj_plot_effective_sample_size_compare</span><span class="op">(</span><span class="va">bbj_plot_data</span><span class="op">)</span></span>
+<span><span class="va">fig_D</span></span></code></pre></div>
+<p><img src="ana2_bbj_files/figure-html/fig-d-1.png" width="768"></p>
+</div>
+<div class="section level2">
+<h2 id="e--number-of-bonferroni-significant-genes-by-trait-category">E. Number of Bonferroni-significant genes by trait category<a class="anchor" aria-label="anchor" href="#e--number-of-bonferroni-significant-genes-by-trait-category"></a>
+</h2>
+<p>Panel E shows the number of significant genes (under the Bonferroni threshold) identified for the 29 traits across the four categories. The dashed line denotes the pleiotropy-adjusted single-ancestry TWAS result generated by TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>), and the solid line denotes TACO.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fig_E</span> <span class="op">&lt;-</span> <span class="fu">tacoAna2_bbj_plot_bonf_sig_gene_counts_by_category</span><span class="op">(</span><span class="va">bbj_plot_data</span><span class="op">)</span></span>
+<span><span class="va">fig_E</span></span></code></pre></div>
+<p><img src="ana2_bbj_files/figure-html/fig-e-1.png" width="1344"></p>
+</div>
+<div class="section level2">
+<h2 id="f--relationship-between-grex-correlation-and-effective-sample-size-gain">F. Relationship between GReX correlation and effective sample size gain<a class="anchor" aria-label="anchor" href="#f--relationship-between-grex-correlation-and-effective-sample-size-gain"></a>
+</h2>
+<p>Panel F shows the relationship between GReX correlation and the hyperbolic tangent (<span class="math inline">\(\tanh\)</span>) improvement of effective sample size for the 29 traits. Points above the horizontal red dashed line indicate an improvement in effective sample size. The yellow dashed line represents the linear fit with its 95% confidence interval; the fitted equation and coefficient of determination (<span class="math inline">\(R^2\)</span>) are also reported.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fig_F</span> <span class="op">&lt;-</span> <span class="fu">tacoAna2_bbj_plot_grex_corr_vs_eff_n_gain</span><span class="op">(</span><span class="va">bbj_plot_data</span><span class="op">)</span></span>
+<span><span class="va">fig_F</span></span></code></pre></div>
+<p><img src="ana2_bbj_files/figure-html/fig-f-1.png" width="768"></p>
+</div>
+  </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 

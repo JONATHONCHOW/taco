@@ -40,7 +40,7 @@ Creates a scatter plot comparing two sets of p-values (ps1 and ps2) on a negativ
 Points below a specified threshold are highlighted.
 }
 \examples{
-data <- readRDS(system.file("extdata", "afr/afr_height_results.RDS", package = "taco"))
+data <- readRDS(system.file("extdata", "tutorial/output_taco_rfun_results.rds", package = "taco"))
 idx <- match(data$gene, genemap$gene_id)
 gene_names <- genemap$gene_name[idx]
 

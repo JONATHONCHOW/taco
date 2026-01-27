@@ -40,26 +40,36 @@ suppressWarnings({
 })
 
 read_lines_safe <- function(path, n = 2000) {
-  if (!nzchar(path) || !file.exists(path)) return(character(0))
+  if (!nzchar(path) || !file.exists(path)) {
+    return(character(0))
+  }
   x <- tryCatch(readLines(path, warn = FALSE), error = function(e) character(0))
   if (length(x) > n) x <- tail(x, n)
   x
 }
 
 count_signif <- function(p, p_thr) {
-  if (is.null(p)) return(NA_integer_)
+  if (is.null(p)) {
+    return(NA_integer_)
+  }
   sum(is.finite(p) & (p <= p_thr), na.rm = TRUE)
 }
 
 format_datetime <- function(x) {
-  if (inherits(x, "POSIXt")) return(format(x, "%Y-%m-%d %H:%M:%S"))
+  if (inherits(x, "POSIXt")) {
+    return(format(x, "%Y-%m-%d %H:%M:%S"))
+  }
   as.character(x)
 }
 
 format_duration <- function(start, end) {
-  if (!inherits(start, "POSIXt") || !inherits(end, "POSIXt")) return(NA_character_)
+  if (!inherits(start, "POSIXt") || !inherits(end, "POSIXt")) {
+    return(NA_character_)
+  }
   sec <- as.numeric(difftime(end, start, units = "secs"))
-  if (!is.finite(sec)) return(NA_character_)
+  if (!is.finite(sec)) {
+    return(NA_character_)
+  }
   hh <- floor(sec / 3600)
   mm <- floor((sec - 3600 * hh) / 60)
   ss <- round(sec - 3600 * hh - 60 * mm)
@@ -88,21 +98,28 @@ if (!is.finite(topN) || topN < 5) topN <- 50
 suppressWarnings(try(data("genemap"), silent = TRUE))
 
 rel_path <- function(path) {
-  if (!nzchar(path) || is.na(path)) return(NA_character_)
-  tryCatch({
-    # Relative path from current working directory
-    base::relativizePath(path, start = getwd())
-  }, error = function(e) {
-    # Fallback if relativizePath fails (older R / weird paths)
-    basename(path)
-  })
+  if (!nzchar(path) || is.na(path)) {
+    return(NA_character_)
+  }
+  tryCatch(
+    {
+      # Relative path from current working directory
+      base::relativizePath(path, start = getwd())
+    },
+    error = function(e) {
+      # Fallback if relativizePath fails (older R / weird paths)
+      basename(path)
+    }
+  )
 }
 
 gene_use <- res$data$gene_use
 ztwas <- res$data$ztwas
 
 get_gene_names <- function() {
-  if (!exists("genemap", inherits = TRUE)) return(NULL)
+  if (!exists("genemap", inherits = TRUE)) {
+    return(NULL)
+  }
   gm <- get("genemap", inherits = TRUE)
   idx <- match(gene_use, gm$gene_id)
   out <- gm$gene_name[idx]
@@ -115,7 +132,9 @@ if (is.null(gene_names_all)) {
 }
 
 summarize_one <- function(tag, block, p_thr, topN) {
-  if (is.null(block)) return(NULL)
+  if (is.null(block)) {
+    return(NULL)
+  }
   taco_p <- if (is.null(block)) NULL else block$out_gmm$p[, 1]
   grex0_p <- if (is.null(block)) NULL else block$out_grex0$p[, 1]
   alt0_p <- if (is.null(block)) NULL else block$out_alt0$p[, 1]
@@ -152,19 +171,27 @@ end_time <- Sys.time()
 
 ```{r helpers, include=FALSE}
 extract_after <- function(block) {
-  if (is.null(block) || is.null(block$constraints$after)) return(NULL)
+  if (is.null(block) || is.null(block$constraints$after)) {
+    return(NULL)
+  }
   block$constraints$after
 }
 
 rho_from_omega <- function(om) {
-  if (is.null(om)) return(NA_real_)
+  if (is.null(om)) {
+    return(NA_real_)
+  }
   om <- as.matrix(om)
-  if (any(!is.finite(om))) return(NA_real_)
+  if (any(!is.finite(om))) {
+    return(NA_real_)
+  }
   as.numeric(om[1, 2] / sqrt(om[1, 1] * om[2, 2]))
 }
 
 style_equal_cols <- function(kbl, ncol, method_col_width = "10%") {
-  if (!isTRUE(knitr::is_html_output()) || !isTRUE(have_kableExtra)) return(kbl)
+  if (!isTRUE(knitr::is_html_output()) || !isTRUE(have_kableExtra)) {
+    return(kbl)
+  }
   other_w <- paste0(
     round((100 - as.numeric(gsub("%", "", method_col_width))) / (ncol - 1), 6),
     "%"
@@ -180,9 +207,13 @@ style_equal_cols <- function(kbl, ncol, method_col_width = "10%") {
 }
 
 fmt_vec <- function(m, prefix) {
-  if (is.null(m)) return(NA_character_)
+  if (is.null(m)) {
+    return(NA_character_)
+  }
   m <- round(as.matrix(m), 6)
-  if (!all(dim(m) == c(2, 2))) return(paste0(prefix, "=[", paste(m, collapse = ", "), "]"))
+  if (!all(dim(m) == c(2, 2))) {
+    return(paste0(prefix, "=[", paste(m, collapse = ", "), "]"))
+  }
   paste0(
     prefix, "1=", m[1, 1], ", ",
     prefix, "2=", m[2, 2], ", ",
@@ -229,7 +260,9 @@ knitr::knit_print(k)
 ```{r params_tables}
 param_row <- function(tag, block) {
   after <- extract_after(block)
-  if (is.null(after)) return(NULL)
+  if (is.null(after)) {
+    return(NULL)
+  }
   data.frame(
     method = tag,
     `Omega[alpha]` = fmt_vec(after$Omegahat_grex, "alpha"),
@@ -264,25 +297,41 @@ knitr::knit_print(k)
 
 ```{r sig_genes_tbl}
 get_pvec <- function(block, kind) {
-  if (is.null(block)) return(NULL)
-  if (kind == "taco") return(block$out_gmm$p[, 1])
-  if (kind == "grex0") return(block$out_grex0$p[, 1])
-  if (kind == "alt0") return(block$out_alt0$p[, 1])
-  if (kind == "twas") return(block$ptwas1)
+  if (is.null(block)) {
+    return(NULL)
+  }
+  if (kind == "taco") {
+    return(block$out_gmm$p[, 1])
+  }
+  if (kind == "grex0") {
+    return(block$out_grex0$p[, 1])
+  }
+  if (kind == "alt0") {
+    return(block$out_alt0$p[, 1])
+  }
+  if (kind == "twas") {
+    return(block$ptwas1)
+  }
   NULL
 }
 
 get_sig_names <- function(block, kind) {
   p <- get_pvec(block, kind)
-  if (is.null(p)) return(NA_character_)
+  if (is.null(p)) {
+    return(NA_character_)
+  }
   idx <- which(is.finite(p) & p <= p_thr)
-  if (length(idx) == 0) return("")
+  if (length(idx) == 0) {
+    return("")
+  }
   # Use mapped gene names if available (fallback to IDs)
   paste(unique(gene_names_all[idx]), collapse = ", ")
 }
 
 sig_row <- function(tag, block) {
-  if (is.null(block)) return(NULL)
+  if (is.null(block)) {
+    return(NULL)
+  }
   data.frame(
     method = tag,
     `TACO` = get_sig_names(block, "taco"),

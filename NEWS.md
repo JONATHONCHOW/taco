@@ -21,3 +21,7 @@
 # taco 1.5.0
 
 * Added the output visual report of CLI.
+
+# taco 1.6.0
+
+* Added vignettes with simulation and real data, mainly including plotting and experimental analysis; the original R scripts will be added later to the analysis file.

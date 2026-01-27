@@ -26,7 +26,7 @@
     
     <a class="navbar-brand me-2" href="../index.html">taco</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.0</small>
 
     
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,9 +87,217 @@
 
     
     
+<div class="section level3">
+<h3 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+</h3>
+<p>This vignette reproduces the cell-type-specific eQTL figures using pre-processed data shipped with the package (<code>inst/extdata/celltype</code>). The full data-generation and intermediate processing scripts are available in the repository under the <code>analysis/</code> folder. We directly use the helper functions defined in <code>inst/scripts/ana4_celltype_helpers.R</code> for plotting.</p>
+<p>The panels below correspond to the manuscript figure summarizing cell-type-level TWAS analysis results obtained by applying TACO to combine the BBJ and UKBB GWAS summary statistics, using single-cell eQTL data as reference data.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/JONATHONCHOW/taco" class="external-link">taco</a></span><span class="op">)</span></span></code></pre></div>
-  </main>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/JONATHONCHOW/taco" class="external-link">taco</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">data_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"celltype"</span>, <span class="st">"ana4_celltype_plot_data.rds"</span>, package <span class="op">=</span> <span class="st">"taco"</span><span class="op">)</span></span>
+<span><span class="va">celltype_dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">data_path</span><span class="op">)</span></span>
+<span><span class="va">sumlist</span> <span class="op">&lt;-</span> <span class="va">celltype_dat</span><span class="op">$</span><span class="va">sumlist</span></span>
+<span><span class="va">datapair</span> <span class="op">&lt;-</span> <span class="va">celltype_dat</span><span class="op">$</span><span class="va">datapair</span></span>
+<span><span class="va">genepair</span> <span class="op">&lt;-</span> <span class="va">celltype_dat</span><span class="op">$</span><span class="va">genepair</span></span>
+<span><span class="va">outgene</span> <span class="op">&lt;-</span> <span class="va">celltype_dat</span><span class="op">$</span><span class="va">outgene</span></span>
+<span><span class="va">detaillist</span> <span class="op">&lt;-</span> <span class="va">celltype_dat</span><span class="op">$</span><span class="va">detaillist</span></span>
+<span></span>
+<span><span class="va">helper_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, <span class="st">"ana4_celltype_helpers.R"</span>, package <span class="op">=</span> <span class="st">"taco"</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="va">helper_path</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="a--significant-gene-counts-across-cell-types">A. Significant gene counts across cell types<a class="anchor" aria-label="anchor" href="#a--significant-gene-counts-across-cell-types"></a>
+</h2>
+<p>Panel A shows the number of significant genes (under the Bonferroni threshold) identified for 10 traits across four cell-type-specific eQTL datasets. The dashed line denotes TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>), and the solid line denotes TACO.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fig_A</span> <span class="op">&lt;-</span> <span class="fu">tacoAna4_bar_plot_concat_with_gaps</span><span class="op">(</span><span class="va">sumlist</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>    legend.position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    legend.justification <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    legend.direction <span class="op">=</span> <span class="st">"horizontal"</span>,</span>
+<span>    legend.box.margin <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">margin</a></span><span class="op">(</span><span class="fl">155</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    legend.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>    axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>    axis.title.y <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_A</span></span></code></pre></div>
+<p><img src="ana4_celltype_files/figure-html/fig-a-1.png" width="1344"></p>
+</div>
+<div class="section level2">
+<h2 id="b--cell-type-patterns-for-selected-blood-traits-excluding-hla-region">B. Cell-type patterns for selected blood traits (excluding HLA region)<a class="anchor" aria-label="anchor" href="#b--cell-type-patterns-for-selected-blood-traits-excluding-hla-region"></a>
+</h2>
+<p>Panel B summarizes genes associated with Lym, Mono, Plt, and RBC across the four cell types (excluding the MHC/HLA region). Red indicates genes identified only by TACO, blue indicates genes identified only by TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>), and yellow indicates genes identified by both methods.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dp0</span> <span class="op">&lt;-</span> <span class="va">datapair</span></span>
+<span><span class="va">gp0</span> <span class="op">&lt;-</span> <span class="va">genepair</span></span>
+<span></span>
+<span><span class="va">traits_to_keep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"RBC"</span>, <span class="st">"Plt"</span>, <span class="st">"Mono"</span>, <span class="st">"Lym"</span><span class="op">)</span></span>
+<span><span class="va">idkeep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">dp0</span><span class="op">$</span><span class="va">trait</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">traits_to_keep</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">datapair_sub</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  trait <span class="op">=</span> <span class="va">dp0</span><span class="op">$</span><span class="va">trait</span><span class="op">[</span><span class="va">idkeep</span><span class="op">]</span>,</span>
+<span>  eqtl <span class="op">=</span> <span class="va">dp0</span><span class="op">$</span><span class="va">eqtl</span><span class="op">[</span><span class="va">idkeep</span><span class="op">]</span>,</span>
+<span>  grex0 <span class="op">=</span> <span class="va">dp0</span><span class="op">$</span><span class="va">grex0</span><span class="op">[</span><span class="va">idkeep</span><span class="op">]</span>,</span>
+<span>  gmm <span class="op">=</span> <span class="va">dp0</span><span class="op">$</span><span class="va">gmm</span><span class="op">[</span><span class="va">idkeep</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">genepair_sub</span> <span class="op">&lt;-</span> <span class="va">gp0</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">trait</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">traits_to_keep</span><span class="op">)</span></span>
+<span><span class="va">traits_A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">intersect</a></span><span class="op">(</span><span class="va">traits_to_keep</span>, <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">genepair_sub</span><span class="op">$</span><span class="va">trait</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p_gap_selected</span> <span class="op">&lt;-</span> <span class="fu">tacoAna4_plot_traits_long_gap</span><span class="op">(</span></span>
+<span>  datapair <span class="op">=</span> <span class="va">datapair_sub</span>,</span>
+<span>  genepair <span class="op">=</span> <span class="va">genepair_sub</span>,</span>
+<span>  outgene <span class="op">=</span> <span class="va">outgene</span>,</span>
+<span>  trait_order <span class="op">=</span> <span class="va">traits_A</span>,</span>
+<span>  gap <span class="op">=</span> <span class="fl">3</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_B</span> <span class="op">&lt;-</span> <span class="va">p_gap_selected</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>  legend.position <span class="op">=</span> <span class="st">"bottom"</span>,</span>
+<span>  text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_B</span></span></code></pre></div>
+<p><img src="ana4_celltype_files/figure-html/fig-b-1.png" width="576"></p>
+</div>
+<div class="section level2">
+<h2 id="c--cross-trait-grex-correlation-heatmap-rho_alpha">C. Cross-trait GReX correlation heatmap (<span class="math inline">\(\rho_{\alpha}\)</span>)<a class="anchor" aria-label="anchor" href="#c--cross-trait-grex-correlation-heatmap-rho_alpha"></a>
+</h2>
+<p>Panel C shows the estimated correlations of GReX effects for the 10 traits across the four cell types. Darker red shading indicates higher correlation, while white cells denote missing data.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fig_C</span> <span class="op">&lt;-</span> <span class="fu">tacoAna4_plot_heatmap_corr</span><span class="op">(</span><span class="va">sumlist</span><span class="op">)</span></span>
+<span><span class="va">fig_C</span></span></code></pre></div>
+<p><img src="ana4_celltype_files/figure-html/fig-c-1.png" width="576"></p>
+</div>
+<div class="section level2">
+<h2 id="d--overlaps-of-significant-genes-across-cell-types-upset-plot">D. Overlaps of significant genes across cell types (UpSet plot)<a class="anchor" aria-label="anchor" href="#d--overlaps-of-significant-genes-across-cell-types-upset-plot"></a>
+</h2>
+<p>Panel D is an UpSet plot of significant genes for 10 traits across the four cell-type-specific eQTL datasets. Blue and red indicate TACO and TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>), respectively. The central panel shows the combinations of the four eQTL datasets, the upper panel shows the number of significant genes for each combination, and the right panel shows the marginal significant gene count for each eQTL dataset.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fig_D</span> <span class="op">&lt;-</span> <span class="fu">tacoAna4_plot_upset_counts</span><span class="op">(</span><span class="va">datapair</span><span class="op">)</span></span>
+<span><span class="va">fig_D</span></span></code></pre></div>
+<p><img src="ana4_celltype_files/figure-html/fig-d-1.png" width="1344"></p>
+</div>
+<div class="section level2">
+<h2 id="e--monolym-across-cell-types-at-different-thresholds">E. Mono/Lym across cell types at different thresholds<a class="anchor" aria-label="anchor" href="#e--monolym-across-cell-types-at-different-thresholds"></a>
+</h2>
+<p>Panel E summarizes results for the Mono and Lym traits across the four cell-type-specific eQTL datasets. The upper plots show the number of significant genes identified by TACO and TACO (<span class="math inline">\(\rho_{\alpha}=0\)</span>) at different thresholds, with the black line indicating the Bonferroni threshold. The lower plots show the GReX correlations for the four cell-type-specific eQTL datasets.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  CellType <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TcellCD8"</span>, <span class="st">"TcellCD4"</span>, <span class="st">"Bcell"</span>, <span class="st">"Monocytes"</span><span class="op">)</span>,</span>
+<span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Monocytes"</span>, <span class="st">"Bcell"</span>, <span class="st">"TcellCD4"</span>, <span class="st">"TcellCD8"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  Correlation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="va">sumlist</span><span class="op">$</span><span class="va">TcellCD8</span><span class="op">[</span><span class="st">"Mono"</span>, <span class="st">"corrgrex"</span><span class="op">]</span>,</span>
+<span>    <span class="va">sumlist</span><span class="op">$</span><span class="va">TcellCD4</span><span class="op">[</span><span class="st">"Mono"</span>, <span class="st">"corrgrex"</span><span class="op">]</span>,</span>
+<span>    <span class="va">sumlist</span><span class="op">$</span><span class="va">Bcell</span><span class="op">[</span><span class="st">"Mono"</span>, <span class="st">"corrgrex"</span><span class="op">]</span>,</span>
+<span>    <span class="va">sumlist</span><span class="op">$</span><span class="va">Monocytes</span><span class="op">[</span><span class="st">"Mono"</span>, <span class="st">"corrgrex"</span><span class="op">]</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_E1</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">CellType</span>, y <span class="op">=</span> <span class="va">Correlation</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_bar</a></span><span class="op">(</span></span>
+<span>    stat <span class="op">=</span> <span class="st">"identity"</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">0.75</span>,</span>
+<span>    fill <span class="op">=</span> <span class="fu">grDevices</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grDevices/adjustcolor.html" class="external-link">adjustcolor</a></span><span class="op">(</span><span class="st">"#CD853F"</span>, alpha.f <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="st">"#CD853F"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_classic</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"Mono: GReX correlation"</span>,</span>
+<span>    x <span class="op">=</span> <span class="st">"Cell Type"</span>,</span>
+<span>    y <span class="op">=</span> <span class="st">"Correlation of GReX"</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  CellType <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TcellCD8"</span>, <span class="st">"TcellCD4"</span>, <span class="st">"Bcell"</span>, <span class="st">"Monocytes"</span><span class="op">)</span>,</span>
+<span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Monocytes"</span>, <span class="st">"Bcell"</span>, <span class="st">"TcellCD4"</span>, <span class="st">"TcellCD8"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  Correlation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="va">sumlist</span><span class="op">$</span><span class="va">TcellCD8</span><span class="op">[</span><span class="st">"Lym"</span>, <span class="st">"corrgrex"</span><span class="op">]</span>,</span>
+<span>    <span class="va">sumlist</span><span class="op">$</span><span class="va">TcellCD4</span><span class="op">[</span><span class="st">"Lym"</span>, <span class="st">"corrgrex"</span><span class="op">]</span>,</span>
+<span>    <span class="va">sumlist</span><span class="op">$</span><span class="va">Bcell</span><span class="op">[</span><span class="st">"Lym"</span>, <span class="st">"corrgrex"</span><span class="op">]</span>,</span>
+<span>    <span class="va">sumlist</span><span class="op">$</span><span class="va">Monocytes</span><span class="op">[</span><span class="st">"Lym"</span>, <span class="st">"corrgrex"</span><span class="op">]</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_E2</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">CellType</span>, y <span class="op">=</span> <span class="va">Correlation</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_bar</a></span><span class="op">(</span></span>
+<span>    stat <span class="op">=</span> <span class="st">"identity"</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">0.75</span>,</span>
+<span>    fill <span class="op">=</span> <span class="fu">grDevices</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grDevices/adjustcolor.html" class="external-link">adjustcolor</a></span><span class="op">(</span><span class="st">"#CD853F"</span>, alpha.f <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="st">"#CD853F"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_classic</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"Lym: GReX correlation"</span>,</span>
+<span>    x <span class="op">=</span> <span class="st">"Cell Type"</span>,</span>
+<span>    y <span class="op">=</span> <span class="st">"Correlation of GReX"</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_E3</span> <span class="op">&lt;-</span> <span class="fu">tacoAna4_plot_threshold_bar</span><span class="op">(</span><span class="va">detaillist</span>, <span class="st">"Mono"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>  text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>  axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fig_E4</span> <span class="op">&lt;-</span> <span class="fu">tacoAna4_plot_threshold_bar</span><span class="op">(</span><span class="va">detaillist</span>, <span class="st">"Lym"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>  text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>  axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_E1</span> <span class="op">&lt;-</span> <span class="va">fig_E1</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="cn">NULL</span>, x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"GReX Correlation"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="op">-</span><span class="va">Correlation</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>    axis.title.x <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.text.x <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.ticks.x <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.line.x.top <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.ticks.x.top <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.text.x.top <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.title.x.top <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    plot.margin <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">margin</a></span><span class="op">(</span>t <span class="op">=</span> <span class="op">-</span><span class="fl">10</span>, unit <span class="op">=</span> <span class="st">"pt"</span><span class="op">)</span>,</span>
+<span>    text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>    axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html" class="external-link">scale_x_discrete</a></span><span class="op">(</span>position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span></span>
+<span>    labels <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>,</span>
+<span>    name <span class="op">=</span> <span class="st">"Correlation of GReX"</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">fig_E2</span> <span class="op">&lt;-</span> <span class="va">fig_E2</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="cn">NULL</span>, x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"GReX Correlation"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="op">-</span><span class="va">Correlation</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>    axis.title.x <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.text.x <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.ticks.x <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.line.x.top <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.ticks.x.top <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.text.x.top <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    axis.title.x.top <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    plot.margin <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">margin</a></span><span class="op">(</span>t <span class="op">=</span> <span class="op">-</span><span class="fl">10</span>, unit <span class="op">=</span> <span class="st">"pt"</span><span class="op">)</span>,</span>
+<span>    text <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>    axis.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html" class="external-link">scale_x_discrete</a></span><span class="op">(</span>position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span></span>
+<span>    labels <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>,</span>
+<span>    name <span class="op">=</span> <span class="st">"Correlation of GReX"</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">left_col</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">fig_E3</span> <span class="op">/</span> <span class="va">fig_E1</span><span class="op">)</span> <span class="op">+</span> <span class="fu">patchwork</span><span class="fu">::</span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>heights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">right_col</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">fig_E4</span> <span class="op">/</span> <span class="va">fig_E2</span><span class="op">)</span> <span class="op">+</span> <span class="fu">patchwork</span><span class="fu">::</span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>heights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fig_E</span> <span class="op">&lt;-</span> <span class="va">left_col</span> <span class="op">|</span> <span class="va">right_col</span></span>
+<span></span>
+<span><span class="va">fig_E</span></span></code></pre></div>
+<p><img src="ana4_celltype_files/figure-html/fig-e-1.png" width="1344"></p>
+</div>
+  </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 

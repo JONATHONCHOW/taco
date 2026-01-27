@@ -16,7 +16,7 @@ We first show results from the R function implementation of TACO.
 
 ```{r}
 library(taco)
-data <- readRDS(system.file("extdata", "afr/afr_height_results.RDS", package = "taco"))
+data <- readRDS(system.file("extdata", "tutorial/output_taco_rfun_results.rds", package = "taco"))
 ```
 
 ```{r}

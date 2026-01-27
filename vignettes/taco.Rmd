@@ -146,11 +146,11 @@ saveRDS(output_taco_rfun_chr22, file = "output/tutorial/output_taco_rfun_chr22.r
 print("TACO R function tutorial for taco_ld run completed.")
 ```
 
-Repeat this function for chromosomes 1-22 and save the output as `.RDS` files for subsequent analysis. In this example, we assume the data has been processed and we load the pre-calculated data files for chromosomes 1-22.
+You can find the above script at `analysis/scripts/tutorial/run_taco_rfun.R` and the output at `analysis/output/tutorial`. Repeat this function for chromosomes 1-22 and save the output as `.rds` files for subsequent analysis. In this example, we assume the data has been processed and we load the pre-calculated data files for chromosomes 1-22.
 
 ```{r load_data}
 # Set path to example data
-out_path <- system.file("extdata", "afr", package = "taco")
+out_path <- system.file("extdata", "tutorial", package = "taco")
 
 # Initialize containers
 ztwas1 <- ztwas2 <- vector()
@@ -164,28 +164,28 @@ gene_use <- vector()
 # Data loading loop
 for (chr_i in 1:22) {
   # Load chromosome specific data
-  data_file <- file.path(out_path, paste0("afr_height_chr", chr_i, ".RDS"))
+  data_file <- file.path(out_path, paste0("output_taco_rfun_chr", chr_i, ".rds"))
   if (!file.exists(data_file)) next
 
   data <- readRDS(data_file)
-  
+
   # Extract components
   ztwas1 <- c(ztwas1, data[[9]])
   ztwas2 <- c(ztwas2, data[[10]])
   n_gwas1 <- c(n_gwas1, data[[11]])
   n_gwas2 <- c(n_gwas2, data[[12]])
-  
+
   ld_gene_tmp <- data[[13]]
   ld_snp_tmp <- data[[14]]
-  
+
   ld_gene1 <- c(ld_gene1, ld_gene_tmp[, 1])
   ld_gene2 <- c(ld_gene2, ld_gene_tmp[, 2])
   ld_gene12 <- c(ld_gene12, ld_gene_tmp[, 3])
-  
+
   ld_snp1 <- c(ld_snp1, ld_snp_tmp[, 1])
   ld_snp2 <- c(ld_snp2, ld_snp_tmp[, 2])
   ld_snp12 <- c(ld_snp12, ld_snp_tmp[, 3])
-  
+
   G <- G + data[[1]]
   p <- p + data[[2]]
   gene_use <- c(gene_use, data[[5]][-unique(data[[6]])])
@@ -708,6 +708,8 @@ CMD=(
 echo "TACO CLI run completed."
 ```
 
+You can find the above script at `analysis/scripts/tutorial/run_taco_cli.bash` and the output at `analysis/output/tutorial`.
+
 ## Input files
 
 The CLI expects the same inputs as `taco_ld()` (GWAS + eQTL + PLINK reference + population map).
@@ -826,3 +828,7 @@ taco --help
 | `--report-title` | Report title [default: `TACO CLI report`] |
 | `--report-open` | Try to open report after rendering (best-effort) [default: `FALSE`] |
 | `-h`, `--help` | Show this help message and exit |
+
+## Compare with R function results
+
+To verify that the CLI produces results consistent with the R functions, you can load the saved output from the CLI (`analysis/output/tutorial/output_taco_cli*`) and compare it with results obtained by running the R functions directly (`inst/extdata/tutorial/output_taco_rfun*`). We already did this in `analysis/scripts/tutorial/check_rfun_cli.Rmd`, and found them to be identical.

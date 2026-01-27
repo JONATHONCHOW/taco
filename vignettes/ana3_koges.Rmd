@@ -14,6 +14,140 @@ knitr::opts_chunk$set(
 )
 ```
 
-```{r setup}
+# Overview
+
+This vignette reproduces the KoGES figures using pre-processed data shipped with the package (`inst/extdata/koges`). The full data-generation and intermediate processing scripts are available in the repository under the `analysis/` folder. We directly use the helper functions defined in `inst/scripts/ana3_koges_helpers.R` for plotting.
+
+To validate the associated genes identified by TACO, we conducted a replication study using two GWAS cohorts with independent EAS samples. Specifically, we applied TACO by integrating the smaller KoGES cohort from EAS with UKBB, and validated its output using TWAS of the larger BBJ cohort as a validation dataset. Because the sample size of KoGES was relatively small (approximately 50,000–100,000), we attempted to replicate the KoGES results in the larger BBJ dataset. We considered 26 traits, most of which overlapped with those analyzed in BBJ.
+
+```{r setup, warning=FALSE, message=FALSE}
 library(taco)
+
+data_path <- system.file("extdata", "koges", "ana3_koges_plot_data.rds", package = "taco")
+koges_plot_data <- readRDS(data_path)
+
+helpers_path <- system.file("scripts", "ana3_koges_helpers.R", package = "taco")
+source(helpers_path)
+```
+
+# A. Number of significant genes
+
+Number of significant genes (under Bonferroni threshold) identified for 26 traits across 4 categories.
+The dashed line denotes TACO ($\rho_{\alpha}=0$), and the solid line denotes TACO.
+
+```{r fig-a, fig.width=14, fig.height=8, warning=FALSE, message=FALSE}
+fig_A <- tacoAna3_plot_bonf_sig_gene_counts_by_trait_category(
+  dataset = "eas_koges",
+  pheno_name_vec = koges_plot_data$pheno_name,
+  pheno_type_vec = koges_plot_data$pheno_type,
+  sum_dat = koges_plot_data$sum_dat_A,
+  dat_in = koges_plot_data$eas_koges_dat
+) + ggplot2::theme(
+  legend.position = c(1, 0),
+  legend.justification = c(1, 0),
+  legend.direction = "horizontal",
+  legend.box.margin = ggplot2::margin(205, 0, 0, 0),
+  legend.title = ggplot2::element_blank(),
+  text = ggplot2::element_text(size = 20),
+  axis.title = ggplot2::element_text(size = 20)
+)
+
+fig_A
+```
+
+# B. Effective sample sizes
+
+Scatter plot of the effective sample sizes for the 26 traits, with the x-axis representing TACO ($\rho_{\alpha}=0$) and the y-axis representing TACO.
+The black line indicates equal effective sample sizes.
+
+```{r fig-b, fig.width=8, fig.height=8, warning=FALSE, message=FALSE}
+id <- which(koges_plot_data$sum_dat_B[, "eas_koges"] == "T")
+eff_gmm <- ifelse(as.numeric(koges_plot_data$eas_koges_dat$ngmm[id]) < 0, 0, as.numeric(koges_plot_data$eas_koges_dat$ngmm[id]))
+eff_grex0 <- ifelse(as.numeric(koges_plot_data$eas_koges_dat$ngrex0[id]) < 0, 0, as.numeric(koges_plot_data$eas_koges_dat$ngrex0[id]))
+pheno <- koges_plot_data$eas_koges_dat$pheno_name[id]
+
+fig_B <- tacoAna3_plot_effective_sample_size_scatter(eff_grex0, eff_gmm, pheno) +
+  ggplot2::labs(
+    x = expression("TACO (" * rho[alpha] * " = 0) effective sample size"),
+    y = "TACO effective sample size"
+  ) +
+  ggplot2::theme(
+    text = ggplot2::element_text(size = 20),
+    axis.title = ggplot2::element_text(size = 20)
+  )
+
+fig_B
+```
+
+# C. Replication QQ plot
+
+Quantile-quantile (QQ) plot of $p$ values from the replication study, shown on the $-\log_{10}(p)$ scale.
+The black dashed line represents equality between theoretical and observed $p$ values, and the shaded grey area denotes the 95\% confidence interval (CI).
+The four curves correspond to the $p$ values in BBJ for significant genes (under Bonferroni threshold) identified across 26 traits by four approaches:
+(i) genes identified by TACO in KoGES,
+(ii) new discoveries by TACO relative to TACO ($\rho_{\alpha}=0$) in KoGES,
+(iii) genes newly identified by EUR TACO ($\rho_{\alpha}=0$),
+and (iv) randomly selected genes.
+
+```{r fig-c, fig.width=8, fig.height=8, warning=FALSE, message=FALSE}
+fig_C <- tacoAna3_plot_replication_qq_curves(
+  koges_plot_data$pval_gmm,
+  koges_plot_data$pval_gmmnew,
+  koges_plot_data$pval_grex0new,
+  koges_plot_data$pval_random,
+  methods = c(
+    "TACO significant genes",
+    "TACO new significant genes",
+    "EUR TACO (Cor(Omega[alpha]) = 0) new significant genes",
+    "Random genes"
+  )
+) + ggplot2::scale_colour_manual(
+  values = c("#FF7F00", "#377EB8", "#F781BF", "#4DAF4A"),
+  labels = c(
+    "TACO significant genes",
+    "TACO new significant genes",
+    expression("TACO (" * rho[alpha] * " = 0, EUR) new significant genes"),
+    "Random genes"
+  ),
+  name = "Method"
+) + ggplot2::theme(
+  text = ggplot2::element_text(size = 20),
+  axis.title = ggplot2::element_text(size = 20)
+)
+
+fig_C
+```
+
+# D. Replication scatter plot of significant $z$ scores
+
+Scatter plot of significant $z$ scores (Bonferroni threshold) from the replication study.
+The x-axis represents $z$ scores of genes identified by TACO in KoGES (meta with UKBB), and the y-axis represents the $z$ scores of these genes replicated in BBJ (using TACO ($\rho_{\alpha}=0$)).
+The horizontal red dashed line indicates the significance threshold for replicated $z$ scores (Bonferroni threshold), while the yellow dashed line denotes the linear fit with its 95\% confidence interval, along with the fitted equation and coefficient of determination ($R^2$).
+
+```{r fig-d, fig.width=8, fig.height=8, warning=FALSE, message=FALSE}
+para <- 1
+
+df_out <- tacoAna3_make_figD_df(koges_plot_data$gmm_df, koges_plot_data$bbj_Gvec, para = para)
+
+fig_D <- ggplot2::ggplot(df_out$gmm_df, ggplot2::aes(x = zscore, y = zscorerep)) +
+  ggplot2::geom_point(ggplot2::aes(color = highlight), size = 4, alpha = 0.8) +
+  ggplot2::scale_color_identity() +
+  ggplot2::geom_smooth(method = "lm", col = "#E69F00", linetype = "dashed", size = 1.5) +
+  ggpmisc::stat_poly_eq(
+    ggplot2::aes(label = paste(..eq.label.., ..rr.label.., sep = "~~~")),
+    formula = y ~ x, parse = TRUE, size = 6
+  ) +
+  ggplot2::geom_hline(yintercept = df_out$z_threshold, color = "red", linetype = "dashed", size = 1.5) +
+  ggplot2::geom_hline(yintercept = -df_out$z_threshold, color = "red", linetype = "dashed", size = 1.5) +
+  ggplot2::labs(
+    x = "TACO z-score (KoGES)",
+    y = expression("TACO (" * rho[alpha] * " = 0) z-score in replication cohort (BBJ)")
+  ) +
+  ggplot2::theme_classic() +
+  ggplot2::theme(
+    text = ggplot2::element_text(size = 20),
+    axis.title = ggplot2::element_text(size = 20)
+  )
+
+fig_D
 ```

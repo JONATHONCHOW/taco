@@ -14,6 +14,259 @@ knitr::opts_chunk$set(
 )
 ```
 
-```{r setup}
+# Overview
+
+This vignette reproduces the AFR figures using pre-processed data shipped with the package (`inst/extdata/afr`). The full data-generation and intermediate processing scripts are available in the repository under the `analysis/` folder. We directly use the helper functions defined in `inst/scripts/ana5_afr_helpers.R` for plotting.
+
+The panels below correspond to the manuscript figure summarizing analysis
+results obtained by applying TACO to combine the AFR and EUR/EAS GWAS summary
+statistics of the overlapped phenotypes.
+
+```{r setup, message=FALSE, warning=FALSE}
 library(taco)
+
+data_path <- system.file("extdata/afr/ana5_afr_plot_data.rds", package = "taco")
+plot_data <- readRDS(data_path)
+pheno_name <- plot_data$pheno_name
+pheno_type <- plot_data$pheno_type
+sum_dat <- plot_data$sum_dat
+afr_panukbb_dat <- plot_data$afr_panukbb_dat
+height <- plot_data$height
+result_list <- plot_data$result_list
+
+helpers_path <- system.file("scripts/ana5_afr_helpers.R", package = "taco")
+source(helpers_path)
+```
+
+# A. Number of significant genes
+
+Panel A shows the number of significant genes (under the Bonferroni threshold)
+identified across trait categories. The dashed line denotes TACO
+($\rho_{\alpha}=0$), and the solid line denotes TACO.
+
+```{r fig-a, fig.width=14, fig.height=8, warning=FALSE, message=FALSE}
+fig_A <- tacoAna5_plot_gene_counts_by_trait_category(
+  dataset = "afr_panukbb",
+  pheno_name_vec = pheno_name,
+  pheno_type_vec = pheno_type,
+  sum_dat = sum_dat,
+  dat_in = afr_panukbb_dat
+) + ggplot2::theme(
+  legend.position = c(1, 0),
+  legend.justification = c(1, 0),
+  legend.direction = "horizontal",
+  legend.box.margin = ggplot2::margin(205, 0, 0, 0),
+  legend.title = ggplot2::element_blank(),
+  text = ggplot2::element_text(size = 20),
+  axis.title = ggplot2::element_text(size = 20)
+)
+
+fig_A
+```
+
+# B. QQ plot for height
+
+Panel B shows a quantile-quantile (QQ) plot of $p$ values for height GWAS in
+AFR, shown on the $-\log_{10}(p)$ scale. The black dashed line represents
+equality between theoretical and observed $p$ values, and the shaded grey area
+denotes the 95% confidence interval (CI). The four curves correspond to results
+from TACO, TACO with $\rho_{\alpha}=0$, TACO with $\boldsymbol{\Omega}_\gamma=0$,
+and TWAS.
+
+```{r fig-b, fig.width=8, fig.height=8, warning=FALSE, message=FALSE}
+methods_height <- c(
+  "1",
+  "2",
+  "3",
+  "4"
+)
+
+fig_B <- tacoAna5_plot_height_qq_4methods(
+  ps1 = height$out_gmm$p[, 1],
+  ps2 = height$out_gmm_grex0$p[, 1],
+  ps3 = height$out_gmm_alt0$p[, 1],
+  ps4 = height$ptwas1,
+  methods = methods_height,
+  p_hline = -log10(0.05 / height$G),
+  plot_title = "Height"
+)
+
+fig_B <- fig_B +
+  ggplot2::scale_colour_manual(
+    values = c("#FF7F00", "#377EB8", "#F781BF", "#4DAF4A"),
+    labels = c(
+      "TACO",
+      expression("TACO (" * rho[alpha] * " = 0)"),
+      expression("TACO (" * Omega[gamma] * " = 0)"),
+      "TWAS"
+    ),
+    name = "Method"
+  ) + ggplot2::theme(
+    text = ggplot2::element_text(size = 20),
+    axis.title = ggplot2::element_text(size = 20)
+  )
+
+fig_B
+```
+
+# C. Scatter plot for height
+
+Panel C shows a scatter plot of $-\log_{10}(p)$ values for height GWAS in AFR,
+with the x-axis representing TACO ($\rho_{\alpha}=0$) and the y-axis
+representing TACO. The black line denotes equal $p$ values, the red dashed line
+marks the Bonferroni threshold, and red triangles indicate newly discovered
+genes by TACO or TACO ($\rho_{\alpha}=0$).
+  
+```{r fig-c, fig.width=6, fig.height=8, warning=FALSE, message=FALSE}
+fig_C <- tacoAna5_plot_scatter_neglog10p_gmm_vs_grex0(
+  ps1 = height$gmm_twas$P,
+  ps2 = height$grex0_twas$P,
+  gene = height$gmm_twas$GENE,
+  plot_title = ""
+) + ggplot2::theme(
+  text = ggplot2::element_text(size = 20),
+  axis.title = ggplot2::element_text(size = 20)
+)
+
+fig_C
+```
+
+# D. Manhattan plot for height
+
+Panel D shows Manhattan plots of $-\log_{10}(p)$ values for height GWAS in AFR,
+with the upper panel showing TACO results and the lower panel showing TACO
+($\rho_{\alpha}=0$). The x-axis represents the 22 chromosomes and the y-axis
+represents $-\log_{10}(p)$. The red dashed line marks the Bonferroni
+significance threshold, and red triangles indicate newly discovered genes by
+TACO or TACO ($\rho_{\alpha}=0$).
+
+```{r fig-d, fig.width=12, fig.height=8, warning=FALSE, message=FALSE}
+p_top <- tacoAna5_plot_manhattan_top_gmm(height$gmm_twas) + ggplot2::theme(
+  text = ggplot2::element_text(size = 20),
+  axis.title = ggplot2::element_text(size = 20)
+)
+p_down <- tacoAna5_plot_manhattan_bottom_grex0(height$grex0_twas) + ggplot2::theme(
+  text = ggplot2::element_text(size = 20),
+  axis.title = ggplot2::element_text(size = 20)
+)
+
+ymax_gmm <- max(-log10(height$gmm_twas$P), na.rm = TRUE)
+ymax_grex0 <- max(-log10(height$grex0_twas$P), na.rm = TRUE)
+ysum <- ymax_gmm + ymax_grex0
+
+fig_D <- p_top / p_down + patchwork::plot_layout(heights = c(ymax_gmm, ymax_grex0))
+
+print(fig_D)
+```
+
+# E. Number of significant genes for the meta-analysis traits
+
+Panel E shows the number of significant genes for the meta-analysis traits
+using three approaches: TACO ($\rho_{\alpha}=0$), TACO (meta-analyzed with BBJ),
+and TACO (meta-analyzed with UKBB).
+
+```{r fig-e, fig.width=14, fig.height=8, warning=FALSE, message=FALSE}
+df_total <- do.call(rbind, lapply(names(result_list), function(tr) {
+  data.frame(
+    trait = tr,
+    category = c("num_grex0_eur", "num_gmm_eas", "num_gmm_eur"),
+    value = c(
+      result_list[[tr]]$num_grex0_eur,
+      result_list[[tr]]$num_gmm_eas,
+      result_list[[tr]]$num_gmm_eur
+    ),
+    stringsAsFactors = FALSE
+  )
+}))
+
+df_bonf <- do.call(rbind, lapply(names(result_list), function(tr) {
+  data.frame(
+    trait = tr,
+    category = c("num_grex0_eur", "num_gmm_eas", "num_gmm_eur"),
+    value = c(
+      result_list[[tr]]$num_grex0_eur_bonf,
+      result_list[[tr]]$num_gmm_eas_bonf,
+      result_list[[tr]]$num_gmm_eur_bonf
+    ),
+    stringsAsFactors = FALSE
+  )
+}))
+
+method_levels <- c("num_grex0_eur", "num_gmm_eas", "num_gmm_eur")
+method_labels <- c(
+  num_grex0_eur = expression("TACO (" * rho[alpha] * " = 0, AFR)"),
+  num_gmm_eas = "TACO (AFR meta with EAS)",
+  num_gmm_eur = "TACO (AFR meta with EUR)"
+)
+
+border_cols <- c("#F781BF", "#4DAF4A", "#377EB8")
+names(border_cols) <- method_levels
+fill_cols <- border_cols
+names(fill_cols) <- method_levels
+
+trait_order <- names(sort(sapply(result_list, function(x) x$num_gmm_eur), decreasing = TRUE))
+
+df_total$sig_type <- "Bonf. * 100"
+df_bonf$sig_type <- "Bonf."
+
+fig_E <- ggplot2::ggplot() +
+  ggplot2::geom_col(
+    data = transform(df_total,
+      trait = factor(trait, levels = trait_order),
+      category = factor(category, levels = method_levels)
+    ),
+    ggplot2::aes(x = trait, y = value, fill = category, alpha = sig_type),
+    position = ggplot2::position_dodge(width = 0.9),
+    width = 0.8
+  ) +
+  ggplot2::geom_col(
+    data = transform(df_bonf,
+      trait = factor(trait, levels = trait_order),
+      category = factor(category, levels = method_levels)
+    ),
+    ggplot2::aes(x = trait, y = value, fill = category, alpha = sig_type),
+    position = ggplot2::position_dodge(width = 0.9),
+    width = 0.8
+  ) +
+  ggplot2::theme_classic() +
+  ggplot2::labs(x = NULL, y = "Number of significant genes across thresholds") +
+  ggplot2::scale_fill_manual(name = "Method", values = fill_cols, labels = method_labels) +
+  ggplot2::scale_alpha_manual(values = c("Bonf." = 0.75, "Bonf. * 100" = 0.5), name = "Threshold") +
+  ggplot2::theme(
+    axis.text.x = ggplot2::element_text(angle = 45, hjust = 1),
+    legend.position = "bottom",
+    legend.direction = "horizontal",
+    legend.title = ggplot2::element_blank(),
+    text = ggplot2::element_text(size = 20),
+    axis.title = ggplot2::element_text(size = 20)
+  )
+
+fig_E
+```
+
+# F. QQ plots for the meta-analysis traits
+
+Panel F shows a quantile-quantile (QQ) plot of $p$ values for the meta-analysis
+traits, shown on the $-\log_{10}(p)$ scale. The black dashed line represents
+equality between theoretical and observed $p$ values, and the shaded grey area
+denotes the 95% confidence interval (CI). The three curves correspond to
+results from TACO ($\rho_{\alpha}=0$), TACO (meta-analyzed with BBJ), and TACO
+(meta-analyzed with UKBB).
+
+```{r fig-f, fig.width=8, fig.height=8, warning=FALSE, message=FALSE}
+meta_ps <- unlist(lapply(result_list, function(x) x$pval_gmm_eas))
+gmm_ps <- unlist(lapply(result_list, function(x) x$pval_gmm_eur))
+grex0_ps <- unlist(lapply(result_list, function(x) x$pval_grex0_eur))
+
+fig_F <- tacoAna5_plot_all_traits_qq_3methods(
+  ps1 = gmm_ps,
+  ps2 = grex0_ps,
+  ps3 = meta_ps,
+  methods = c("TACO", expression("TACO (" * rho[alpha] * " = 0)"), "Meta")
+) + ggplot2::theme(
+  text = ggplot2::element_text(size = 20),
+  axis.title = ggplot2::element_text(size = 20)
+)
+
+fig_F
 ```

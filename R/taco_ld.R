@@ -56,7 +56,6 @@ taco_ld <- function(
     cols_gwas2 = list(chr = "chr", pos38 = "pos38", eff = "eff", ref = "ref", beta = "beta", se = "se", N = "N"),
     cols_eqtl = list(gene = "gene", weight = "weight", eff = "eff", ref = "ref", pos38 = "pos38", chr = "chr"),
     cols_map = list(id = "id", pop = "pop")) {
-  
   # Helper function for complement
   comple <- function(allele) {
     ifelse(allele == "A", "T", ifelse(allele == "T", "A", ifelse(allele == "G", "C", ifelse(allele == "C", "G", allele))))
@@ -111,7 +110,7 @@ taco_ld <- function(
     cols_eqtl$weight, cols_eqtl$ref, cols_eqtl$eff
   ), with = FALSE]
   colnames(eqtl1_chr) <- c("chr", "pos38", "gene", "weight", "ref", "eff")
-  
+
   eqtl2_chr <- eqtl2[, c(
     cols_eqtl$chr, cols_eqtl$pos38, cols_eqtl$gene,
     cols_eqtl$weight, cols_eqtl$ref, cols_eqtl$eff
@@ -190,12 +189,12 @@ taco_ld <- function(
     # Process Pop 1
     index1 <- which(eqtl1_chr$gene == g)
     index1_full <- which(eqtl1_chr_full$gene == g)
-    
+
     eqtl1_cur <- eqtl1_chr$weight[index1]
     eqtl1_ref <- eqtl1_chr$ref[index1]
     pos1 <- eqtl1_chr$pos38[index1]
     X1 <- as.matrix(X1_chr[, match(pos1, snp_use)])
-    
+
     idx_0af <- apply(X1, 2, sd) == 0
     index1 <- index1[!idx_0af]
     eqtl1_cur <- eqtl1_cur[!idx_0af]
@@ -228,7 +227,7 @@ taco_ld <- function(
     eqtl2_ref <- eqtl2_chr$ref[index2]
     pos2 <- eqtl2_chr$pos38[index2]
     X2 <- as.matrix(X2_chr[, match(pos2, snp_use)])
-    
+
     idx_0af <- apply(X2, 2, sd) == 0
     index2 <- index2[!idx_0af]
     eqtl2_cur <- eqtl2_cur[!idx_0af]
