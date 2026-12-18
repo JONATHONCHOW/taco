@@ -649,7 +649,7 @@ print(fig)
 
 # Running TACO via CLI
 
-This section mirrors the three-step workflow above, but runs end-to-end.
+This section mirrors the workflow above, but runs end-to-end.
 
 ## Quick example
 
